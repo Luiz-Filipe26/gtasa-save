@@ -326,6 +326,30 @@ const _saveMetadata: SaveMetadata = {
                 { key: "guardObjectSize", type: "sizeGuard", expected: 0x3c },
             ],
         },
+        afterDeathStartSchema: {
+            orderType: "sequence",
+            fields: [
+                { key: "coords", type: "vec3" },
+                { key: "angle", type: "float32" },
+            ],
+        },
+        pathEntrySchema: {
+            orderType: "sequence",
+            fields: [
+                { key: "x1", type: "float32" },
+                { key: "x2", type: "float32" },
+                { key: "y1", type: "float32" },
+                { key: "y2", type: "float32" },
+                { key: "z1", type: "float32" },
+                { key: "z2", type: "float32" },
+                {
+                    key: "pathTypeFlags",
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "uint8" },
+                    size: { sizeMode: "fixed", count: 4 },
+                },
+            ],
+        },
     },
     blocks: [
         {
@@ -528,9 +552,39 @@ const _saveMetadata: SaveMetadata = {
                 },
             ],
         },
+        {
+            id: "block04-gameLogic",
+            orderType: "sequence",
+            fields: [
+                { key: "numberOfAfterDeathStartPoints", type: "uint32" },
+                { key: "loseStuffAfterWasted", type: "bool8" },
+                { key: "loseStuffAfterBusted", type: "bool8" },
+                { key: "gameState", type: "uint8" },
+                { key: "timeOfLastEvent", type: "uint32" },
+                {
+                    key: "afterDeathStartPoints",
+                    type: "array",
+                    content: { contentMode: "schema", schema: "afterDeathStartSchema" },
+                    size: { sizeMode: "dynamicRef", countRef: "numberOfAfterDeathStartPoints" },
+                },
+            ],
+        },
+        {
+            id: "block05-paths",
+            orderType: "sequence",
+            fields: [
+                { key: "count", type: "uint32" },
+                {
+                    key: "entries",
+                    type: "array",
+                    content: { contentMode: "schema", schema: "pathEntrySchema" },
+                    size: { sizeMode: "dynamicRef", countRef: "count" },
+                },
+            ],
+        },
     ],
 };
-export const saveMetadata = selectBlocks(["block00", "block01", "block02"], _saveMetadata);
+export const saveMetadata = selectBlocks(["block00", "block01", "block02", "block04", "block05"], _saveMetadata);
 
 export function selectBlocks(blockIds: string[], saveMetadata: SaveMetadata): SaveMetadata {
     const dummy = (id: string): BlockDef => ({

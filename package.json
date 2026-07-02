@@ -1,0 +1,14 @@
+{
+    "name": "gtasa-save-workspace",
+    "private": true,
+    "description": "GTA San Andreas save file tools — monorepo",
+    "workspaces": [
+        "packages/*"
+    ],
+    "scripts": {
+        "dev": "npm run dev --workspace=packages/gtasa-chronicle",
+        "build": "npm run build --workspace=packages/gtasa-save-engine && npm run build --workspace=packages/gtasa-chronicle",
+        "test": "npm test --workspaces"
+    },
+    "license": "MIT"
+}

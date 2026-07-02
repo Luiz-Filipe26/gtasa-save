@@ -1,0 +1,20 @@
+{
+    "name": "gtasa-save-engine",
+    "private": true,
+    "version": "1.0.0",
+    "main": "src/main.ts",
+    "type": "module",
+    "scripts": {
+        "dev": "tsx src/main.ts"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "MIT",
+    "description": "Schema-driven binary parser and serializer for GTA San Andreas save files",
+    "dependencies": {},
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "tsx": "^4.22.4",
+        "typescript": "^6.0.3"
+    }
+}

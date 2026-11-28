@@ -20,6 +20,8 @@ This is a monorepo with two packages:
 
 ## How the parser works
 
+In TypeScript, `parse(rawData)` infers the result from the default catalog. Passing a concrete catalog infers its modeled blocks, and a catalog returned by `selectBlocks` makes those blocks optional. A catalog typed only as `SaveMetadata` returns `ParsedStruct`. The inferred types describe the shape of a successful read. Offsets, lengths, and input validation remain runtime concerns.
+
 The engine is a generic interpreter over a schema, not a hand-written parser per block. The schema (`saveMetadata`) declares, for each block, a list of fields with a type (`uint8`, `float32`, `vec3`, `struct`, `array`, `flags`, and so on), and the engine walks that declaration against the binary buffer.
 
 This means:

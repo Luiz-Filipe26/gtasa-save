@@ -1,6 +1,7 @@
-import { BlockDef, SaveMetadata } from "../types/metadata";
+import type { InferSave } from "../types/inferSave";
+import type { BlockDef, SaveMetadata, ScanBlockDef } from "../types/metadata";
 
-export const saveMetadata: SaveMetadata = {
+export const saveMetadata = {
     blockStartSignature: "BLOCK",
     schemas: {
         storedCarSchema: {
@@ -898,13 +899,15 @@ export const saveMetadata: SaveMetadata = {
             ],
         },
     ],
-};
+} as const satisfies SaveMetadata;
 
-export const investigationMetadata: SaveMetadata = {
+export type GtaSave = InferSave<typeof saveMetadata>;
+
+export const investigationMetadata = {
     ...saveMetadata,
     blocks: [
         ...saveMetadata.blocks,
-        ...Array.from({ length: 7 }, (_, index): BlockDef => ({
+        ...Array.from({ length: 7 }, (_, index): ScanBlockDef => ({
             id: `block${13 + index}`,
             scanForNextBlock: true,
         })),
@@ -922,9 +925,20 @@ export const investigationMetadata: SaveMetadata = {
             ],
         },
     ],
-};
+} as const satisfies SaveMetadata;
 
-export function selectBlocks(blockIds: string[], metadata: SaveMetadata): SaveMetadata {
+// Selection keeps the registry and the possible block definitions, but loses fixed positions.
+type SelectedMetadata<M extends SaveMetadata> = M extends SaveMetadata ? {
+    blockStartSignature: M["blockStartSignature"];
+    schemas: M["schemas"];
+    blocks: readonly (M["blocks"][number] | ScanBlockDef)[];
+} : never;
+
+export function selectBlocks<const M extends SaveMetadata>(
+    blockIds: readonly string[],
+    metadata: M,
+): SelectedMetadata<M>;
+export function selectBlocks(blockIds: readonly string[], metadata: SaveMetadata): SaveMetadata {
     const selected = new Set(
         blockIds.map((id) => {
             const index = metadata.blocks.findIndex(

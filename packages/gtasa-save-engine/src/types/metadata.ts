@@ -12,7 +12,7 @@ export const PRIMITIVE_SIZES: Record<PrimitiveType | VectorType, number> = {
 };
 
 export type ConditionDef =
-    | { mode: "notIn"; field: string; notIn: (number | string)[] }
+    | { mode: "notIn"; field: string; notIn: readonly (number | string)[] }
     | { mode: "equals"; field: string; value: number | string | boolean };
 
 export type PrimitiveType =
@@ -79,7 +79,7 @@ export type ArraySize =
 export interface ArrayField extends BaseField {
     type: "array";
     layout?: "column-major";
-    dims?: [number, number];
+    dims?: readonly [number, number];
     content: ArrayContent;
     size: ArraySize;
 }
@@ -107,20 +107,22 @@ export interface OffsetFieldDef {
 
 export interface OffsetSchemaDef {
     orderType: "offset";
-    fields: OffsetFieldDef[];
+    fields: readonly OffsetFieldDef[];
 }
 
 export interface SequenceSchemaDef {
     orderType: "sequence";
-    fields: FieldDef[];
+    fields: readonly FieldDef[];
 }
 
 export type SchemaDef = OffsetSchemaDef | SequenceSchemaDef;
 
-export type BlockDef = { id: string } & (SchemaDef | { scanForNextBlock: true });
+export type ScanBlockDef = { id: string; scanForNextBlock: true };
+
+export type BlockDef = ({ id: string } & SchemaDef) | ScanBlockDef;
 
 export interface SaveMetadata {
     blockStartSignature: string;
     schemas: Record<string, SchemaDef>;
-    blocks: BlockDef[];
+    blocks: readonly BlockDef[];
 }

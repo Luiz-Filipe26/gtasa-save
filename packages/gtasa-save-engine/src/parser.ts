@@ -1,5 +1,6 @@
 import { Scanner } from "./scanner";
-import { saveMetadata } from "./schemas/saveMetadata";
+import { saveMetadata, type GtaSave } from "./schemas/saveMetadata";
+import type { InferSave } from "./types/inferSave";
 import {
     FieldDef,
     SchemaDef,
@@ -33,6 +34,12 @@ const FLAG_READERS = {
     4: (s: Scanner) => s.readUint32(),
 };
 
+export function parse(rawData: Uint8Array): GtaSave;
+export function parse<const M extends SaveMetadata | undefined>(
+    rawData: Uint8Array,
+    metadata: M,
+): M extends SaveMetadata ? InferSave<M> : GtaSave;
+// The overloads describe how the interpreter fills this dynamic object from metadata.
 export function parse(rawData: Uint8Array, metadata: SaveMetadata = saveMetadata): ParsedStruct {
     const scanner = new Scanner(rawData);
     const jsonResult: ParsedStruct = {};

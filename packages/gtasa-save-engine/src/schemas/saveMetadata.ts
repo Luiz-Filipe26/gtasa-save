@@ -1,6 +1,6 @@
 import { BlockDef, SaveMetadata } from "../types/metadata";
 
-const _saveMetadata: SaveMetadata = {
+export const saveMetadata: SaveMetadata = {
     blockStartSignature: "BLOCK",
     schemas: {
         storedCarSchema: {
@@ -350,6 +350,174 @@ const _saveMetadata: SaveMetadata = {
                 },
             ],
         },
+        pickupSchema: {
+            orderType: "sequence",
+            fields: [
+                { key: "currentAssetValue", type: "float32" }, // 0x00 float
+                { key: "coBjectPointer", type: "uint32" }, // 0x04 dword
+                { key: "ammoOrMaxAssetValue", type: "uint32" }, // 0x08 dword
+                { key: "timer", type: "uint32" }, // 0x0C dword
+                {
+                    key: "coordsScaled", // 0x10 word[3] (x, y, z) * 3
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "uint16" },
+                    size: { sizeMode: "fixed", count: 3 },
+                },
+                { key: "assetRate", type: "uint16" }, // 0x16 word
+                { key: "modelId", type: "uint16" }, // 0x18 word
+                { key: "index", type: "uint16" }, // 0x1A word
+                { key: "pickupType", type: "uint8" }, // 0x1C byte
+                {
+                    key: "flags", // 0x1D byte
+                    type: "flags",
+                    size: 1,
+                    bits: {
+                        usedPickup: 0,
+                        droppedJetpack: 1,
+                        switchedWeapon: 2,
+                        collectedPickup: 3,
+                        canBuyProperty: 4,
+                        cannotBuyProperty: 5,
+                    },
+                },
+                { key: "_align1", type: "skip", length: 2 }, // 0x1E byte[2] (Struct align of 0x20 bytes)
+            ],
+        },
+        // --- Start: Block 08 Schemas ---
+        restartLocationSchema: {
+            orderType: "sequence",
+            fields: [
+                { key: "coords", type: "vec3" }, // 0x00 float[3]
+                { key: "heading", type: "float32" }, // 0x0C float
+                { key: "town", type: "uint32" }, // 0x10 dword (Island ID)
+            ],
+        },
+        // --- End: Block 08 Schemas ---
+        // --- Start: Block 09 Schemas ---
+        blipSchema: {
+            orderType: "sequence",
+            fields: [
+                { key: "color", type: "uint32" }, // 0x00 dword
+                { key: "entityHandle", type: "uint32" }, // 0x04 dword (handle of attached entity)
+                { key: "position", type: "vec3" }, // 0x08 float[3]
+                { key: "index", type: "uint16" }, // 0x14 word
+                { key: "_align1", type: "skip", length: 2 }, // 0x16 byte[2] (Align)
+                { key: "debugSphereOffset", type: "float32" }, // 0x18 float (unused, always 1.0)
+                { key: "iconSize", type: "uint16" }, // 0x1C word
+                { key: "_align2", type: "skip", length: 2 }, // 0x1E byte[2] (Align)
+                { key: "enexMarker", type: "uint32" }, // 0x20 dword (unknown/enex marker)
+                { key: "iconId", type: "uint8" }, // 0x24 byte
+                {
+                    key: "properties", // 0x25 byte[2]
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "uint8" },
+                    size: { sizeMode: "fixed", count: 2 },
+                },
+                { key: "_align3", type: "skip", length: 1 }, // 0x27 byte (Align)
+            ],
+        },
+        // --- End: Block 09 Schemas ---
+        // --- Start: Block 10 Schemas ---
+        zoneInfoSchema: {
+            orderType: "sequence",
+            fields: [
+                { key: "zoneName", type: "char", length: 8 }, // 0x00 char[8]
+                { key: "zoneGxtKey", type: "char", length: 8 }, // 0x08 char[8]
+                {
+                    key: "coordsMin", // 0x10 word[3] (Bounding box min x,y,z rounded to short ints)
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "int16" },
+                    size: { sizeMode: "fixed", count: 3 },
+                },
+                {
+                    key: "coordsMax", // 0x16 word[3] (Bounding box max x,y,z rounded to short ints)
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "int16" },
+                    size: { sizeMode: "fixed", count: 3 },
+                },
+                { key: "zoneId", type: "uint16" }, // 0x1C word
+                { key: "zoneType", type: "uint8" }, // 0x1E byte
+                { key: "islandId", type: "uint8" }, // 0x1F byte
+            ],
+        },
+        zonePopSchema: {
+            orderType: "sequence",
+            fields: [
+                {
+                    key: "gangDensities", // 0x00 byte[10] (Density for gangs 0 to 9)
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "uint8" },
+                    size: { sizeMode: "fixed", count: 10 },
+                },
+                { key: "dealerDensity", type: "uint8" }, // 0x0A byte
+                {
+                    key: "rgbaColor", // 0x0B byte[4] (Radar/map zone color mask)
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "uint8" },
+                    size: { sizeMode: "fixed", count: 4 },
+                },
+                { key: "popcycleGroup", type: "uint8" }, // 0x0F byte
+                { key: "pedRelated", type: "uint8" }, // 0x10 byte
+                // NOTE: Raw structure size is 17 bytes (0x11).
+                // If your parser shifts on the next arrays, the C++ compiler might have
+                // padded this struct to a 4-byte boundary (20 bytes). If so, uncomment below:
+                // { key: "_align1", type: "skip", length: 3 }
+            ],
+        },
+        // --- End: Block 10 Schemas ---
+        // --- Start: Block 11 Schemas ---
+        gangInfoSchema: {
+            orderType: "sequence",
+            fields: [
+                { key: "weapon1", type: "int32" }, // 0x00 dword (Weapon ID 1)
+                { key: "weapon2", type: "int32" }, // 0x04 dword (Weapon ID 2)
+                { key: "weapon3", type: "int32" }, // 0x08 dword (Weapon ID 3)
+                { key: "pedModelOverride", type: "int32" }, // 0x0C dword (-1 = No override)
+            ],
+        },
+        // --- End: Block 11 Schemas ---
+        // --- Start: Block 12 Schemas ---
+        carGenSchema: {
+            orderType: "sequence",
+            fields: [
+                { key: "index", type: "uint16" }, // 0x00 word (0..499)
+                { key: "modelId", type: "uint16" }, // 0x02 word
+                {
+                    key: "colors", // 0x04 byte[2]
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "uint8" },
+                    size: { sizeMode: "fixed", count: 2 },
+                },
+                {
+                    key: "coordsPacked", // 0x06 word[3] (x,y,z multiplied by 8)
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "int16" },
+                    size: { sizeMode: "fixed", count: 3 },
+                },
+                { key: "headingPacked", type: "uint8" }, // 0x0C byte (heading / 360 * 256)
+                { key: "alarmChance", type: "uint8" }, // 0x0D byte
+                { key: "lockedChance", type: "uint8" }, // 0x0E byte
+                { key: "flags", type: "uint8" }, // 0x0F byte (bit 2=force spawn, bit 8=player owned)
+                { key: "unknownSetting", type: "uint16" }, // 0x10 word (IPL field 11)
+                { key: "monetaryValue", type: "uint16" }, // 0x12 word
+                { key: "_align1", type: "skip", length: 2 }, // 0x14 bytes[2] (Align)
+                { key: "timer", type: "uint32" }, // 0x16 dword
+                { key: "unknownActivity", type: "uint16" }, // 0x1A word
+                { key: "carsToGenerate", type: "uint16" }, // 0x1C word
+                { key: "iplStream", type: "uint8" }, // 0x1E byte
+                { key: "allocationFlag", type: "uint8" }, // 0x1F byte
+                { key: "_align2", type: "skip", length: 2 }, // 0x20 byte[2] (Align)
+            ],
+        },
+        numplateSchema: {
+            orderType: "sequence",
+            fields: [
+                { key: "carGenHandle", type: "uint32" }, // 0x00 dword
+                { key: "plateText", type: "char", length: 8 }, // 0x04 char[8]
+                { key: "_align", type: "skip", length: 4 }, // 0x0C byte[4] (Align)
+            ],
+        },
+        // --- End: Block 12 Schemas ---
     },
     blocks: [
         {
@@ -582,22 +750,173 @@ const _saveMetadata: SaveMetadata = {
                 },
             ],
         },
+        {
+            id: "block06-pickups",
+            orderType: "sequence",
+            fields: [
+                {
+                    key: "pickups", // 0x0000
+                    type: "array",
+                    content: { contentMode: "schema", schema: "pickupSchema" },
+                    size: { sizeMode: "fixed", count: 620 },
+                },
+                { key: "numberOfPickupsBeingPickedUp", type: "uint16" }, // 0x4D80 word (Until 20)
+                { key: "weaponPickupMessageCounter", type: "uint8" }, // 0x4D82 byte
+                {
+                    key: "pickupsBeingPickedUp", // 0x4D83 dword[20]
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "uint32" },
+                    size: { sizeMode: "fixed", count: 20 },
+                },
+            ],
+        },
+        {
+            id: "block07-phoneInfo",
+            orderType: "sequence",
+            fields: [], // Empty on PC versions
+        },
+        {
+            id: "block08-restartLocations",
+            orderType: "sequence",
+            fields: [
+                { key: "wastedStructuresNumber", type: "uint16" }, // 0x00 word
+                {
+                    key: "wastedStructures", // 0x02
+                    type: "array",
+                    content: { contentMode: "schema", schema: "restartLocationSchema" },
+                    size: { sizeMode: "dynamicRef", countRef: "wastedStructuresNumber" },
+                },
+                { key: "bustedStructuresNumber", type: "uint16" }, // 0x00 (relative) word
+                {
+                    key: "bustedStructures", // 0x02 (relative)
+                    type: "array",
+                    content: { contentMode: "schema", schema: "restartLocationSchema" },
+                    size: { sizeMode: "dynamicRef", countRef: "bustedStructuresNumber" },
+                },
+                { key: "overrideRestart", type: "bool8" }, // 0x00 (relative) byte
+                { key: "overrideNextRestartCoordinates", type: "vec3" }, // 0x01 float[3]
+                { key: "fadeInAfterNextDeath", type: "bool8" }, // 0x0D byte
+                { key: "fadeInAfterNextArrest", type: "bool8" }, // 0x0E byte
+                { key: "overrideNextHospitalRestartCoordinates", type: "vec3" }, // 0x0F float[3]
+                { key: "overrideNextHospitalRestartRadius", type: "float32" }, // 0x1B float
+                { key: "overrideNextHospitalRestartHeading", type: "float32" }, // 0x1F float
+                { key: "overrideNextPoliceRestartCoordinates", type: "vec3" }, // 0x23 float[3]
+                { key: "overrideNextPoliceRestartRadius", type: "float32" }, // 0x2F float
+                { key: "overrideNextPoliceRestartHeading", type: "float32" }, // 0x33 float
+            ],
+        },
+        {
+            id: "block09-radarBlips",
+            orderType: "sequence",
+            fields: [
+                {
+                    key: "blips", // 0x0000
+                    type: "array",
+                    content: { contentMode: "schema", schema: "blipSchema" },
+                    size: { sizeMode: "fixed", count: 175 },
+                },
+                {
+                    key: "block09_sizeGuard",
+                    type: "sizeGuard",
+                    expected: 0x1b58, // 175 * 0x28 = 0x1B58 bytes total
+                },
+            ],
+        },
+        {
+            id: "block10-zones",
+            orderType: "sequence",
+            fields: [
+                { key: "currentTown", type: "uint32" }, // 0x0000 dword
+                { key: "numberOfInfoZones", type: "uint16" }, // 0x0004 word
+                { key: "numberOfPopZones", type: "uint16" }, // 0x0006 word
+                { key: "numberOfMapZones", type: "uint16" }, // 0x0008 word
+                {
+                    key: "infoZones", // 0x000A
+                    type: "array",
+                    content: { contentMode: "schema", schema: "zoneInfoSchema" },
+                    size: { sizeMode: "dynamicRef", countRef: "numberOfInfoZones" },
+                },
+                {
+                    key: "popZones",
+                    type: "array",
+                    content: { contentMode: "schema", schema: "zonePopSchema" },
+                    size: { sizeMode: "dynamicRef", countRef: "numberOfPopZones" },
+                },
+                {
+                    key: "mapZones",
+                    type: "array",
+                    content: { contentMode: "schema", schema: "zoneInfoSchema" },
+                    size: { sizeMode: "dynamicRef", countRef: "numberOfMapZones" },
+                },
+                {
+                    key: "mapFogArray", // 10x10 matrix grid mapping explored sectors (00=unvisited, 01=visited)
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "uint8" },
+                    size: { sizeMode: "fixed", count: 100 },
+                },
+                { key: "numberOfOpenedMapSectors", type: "uint32" }, // 0x0064 dword (starts exactly 100 bytes after mapFogArray)
+            ],
+        },
+        {
+            id: "block11-gangs",
+            orderType: "sequence",
+            fields: [
+                {
+                    key: "gangs",
+                    type: "array",
+                    content: { contentMode: "schema", schema: "gangInfoSchema" },
+                    size: { sizeMode: "fixed", count: 10 },
+                },
+                {
+                    key: "block11_sizeGuard",
+                    type: "sizeGuard",
+                    expected: 160, // 10 gangs * 16 bytes = 160 bytes
+                },
+            ],
+        },
+        {
+            id: "block12-carGenerators",
+            orderType: "sequence",
+            fields: [
+                { key: "carGenCount", type: "uint32" }, // 0x00 dword
+                { key: "unknownCounter1", type: "uint8" }, // 0x04 byte
+                { key: "unknownCounter2", type: "uint8" }, // 0x05 byte
+                {
+                    key: "carGenerators", // 0x06
+                    type: "array",
+                    content: { contentMode: "schema", schema: "carGenSchema" },
+                    size: { sizeMode: "dynamicRef", countRef: "carGenCount" },
+                },
+                { key: "numPlatesCount", type: "uint32" }, // 0x00 (relative dword)
+                {
+                    key: "numberPlates", // 0x04 (relative)
+                    type: "array",
+                    content: { contentMode: "schema", schema: "numplateSchema" },
+                    // The count describes occupied slots; the save stores the whole table.
+                    size: { sizeMode: "fixed", count: 15 },
+                },
+            ],
+        },
     ],
 };
-export const saveMetadata = selectBlocks(["block00", "block01", "block02", "block04", "block05"], _saveMetadata);
-
-export function selectBlocks(blockIds: string[], saveMetadata: SaveMetadata): SaveMetadata {
-    const dummy = (id: string): BlockDef => ({
-        id,
-        orderType: "sequence",
-        fields: [],
-    });
-    const blocks = saveMetadata.blocks.map((block) =>
-        blockIds.some((id) => block.id.startsWith(id)) ? block : dummy(block.id),
+export function selectBlocks(blockIds: string[], metadata: SaveMetadata): SaveMetadata {
+    const selected = new Set(
+        blockIds.map((id) => {
+            const index = metadata.blocks.findIndex(
+                (block) =>
+                    !("scanForNextBlock" in block) &&
+                    (block.id === id || block.id.startsWith(`${id}-`)),
+            );
+            if (index === -1) throw new Error(`Unknown or unmodeled block '${id}'.`);
+            return index;
+        }),
     );
-    return {
-        blockStartSignature: saveMetadata.blockStartSignature,
-        schemas: saveMetadata.schemas,
-        blocks,
-    };
+    if (selected.size === 0) throw new Error("Select at least one block.");
+
+    // Only scan past blocks before the last requested block.
+    const blocks = metadata.blocks.slice(0, Math.max(...selected) + 1).map(
+        (block, index): BlockDef =>
+            selected.has(index) ? block : { id: block.id, scanForNextBlock: true },
+    );
+    return { ...metadata, blocks };
 }

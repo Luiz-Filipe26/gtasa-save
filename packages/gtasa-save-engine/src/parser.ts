@@ -3,7 +3,7 @@ import { saveMetadata } from "./schemas/saveMetadata";
 import {
     FieldDef,
     SchemaDef,
-    BlockDef,
+    SaveMetadata,
     PrimitiveType,
     VectorType,
     ArrayField,
@@ -33,47 +33,53 @@ const FLAG_READERS = {
     4: (s: Scanner) => s.readUint32(),
 };
 
-export function parse<T = ParsedStruct>(rawData: Uint8Array): T {
+export function parse(rawData: Uint8Array, metadata: SaveMetadata = saveMetadata): ParsedStruct {
     const scanner = new Scanner(rawData);
     const jsonResult: ParsedStruct = {};
 
-    const signatureLength = saveMetadata.blockStartSignature.length;
+    const { blockStartSignature, blocks, schemas } = metadata;
+    const signatureLength = blockStartSignature.length;
 
-    for (const block of saveMetadata.blocks) {
+    for (const block of blocks) {
         const signature = scanner.readString(signatureLength);
 
-        if (signature !== saveMetadata.blockStartSignature) {
+        if (signature !== blockStartSignature) {
             throw new Error(
-                `Expected signature '${saveMetadata.blockStartSignature}' for block '${block.id}', ` +
+                `Expected signature '${blockStartSignature}' for block '${block.id}', ` +
                 `but found '${signature}' at offset 0x${(scanner.getOffset() - signatureLength).toString(16)}.`,
             );
         }
 
-        // Escape hatch for testing with an undefined block - Start
-        if (!block.fields.length) {
-            while (!scanner.isAtEnd()) {
+        if ("scanForNextBlock" in block) {
+            const payloadOffset = scanner.getOffset();
+            while (scanner.canRead(signatureLength)) {
                 const pos = scanner.getOffset();
-                if (scanner.readString(signatureLength) === saveMetadata.blockStartSignature) {
+                if (scanner.readString(signatureLength) === blockStartSignature) {
                     scanner.seek(pos);
                     break;
                 }
                 scanner.seek(pos + 1);
             }
+            if (!scanner.canRead(signatureLength)) {
+                throw new Error(
+                    `Could not find a block signature after '${block.id}' from offset 0x${payloadOffset.toString(16)}.`,
+                );
+            }
             continue;
         }
-        // Escape hatch - End
 
         const blockBaseOffset = scanner.getOffset();
-        jsonResult[block.id] = parseSchema(scanner, block, blockBaseOffset, {});
+        jsonResult[block.id] = parseSchema(scanner, block, blockBaseOffset, schemas);
     }
 
-    return jsonResult as T;
+    return jsonResult;
 }
 
 function parseSchema(
     scanner: Scanner,
-    schema: SchemaDef | BlockDef,
+    schema: SchemaDef,
     baseOffset: number,
+    schemas: SaveMetadata["schemas"],
     parentContext: ParsedStruct = {},
 ): ParsedStruct {
     const result: ParsedStruct = {};
@@ -99,7 +105,7 @@ function parseSchema(
 
         if (offset !== null) scanner.seek(baseOffset + offset);
 
-        const value = parseField(scanner, field, baseOffset, mergedContext);
+        const value = parseField(scanner, field, baseOffset, schemas, mergedContext);
 
         if (value !== null && field.type !== "align" && field.type !== "sizeGuard") {
             result[field.key] = value;
@@ -113,6 +119,7 @@ function parseField(
     scanner: Scanner,
     field: FieldDef,
     baseOffset: number,
+    schemas: SaveMetadata["schemas"],
     context: ParsedStruct,
 ): ParsedValue | null {
     if (field.type in SIMPLE_READERS) {
@@ -154,17 +161,17 @@ function parseField(
             return flagsObj;
 
         case "struct":
-            const structSchema = saveMetadata.schemas[field.schema];
+            const structSchema = schemas[field.schema];
 
             if (!structSchema)
                 throw new Error(
-                    `Schema '${field.schema}' is not registered in saveMetadata.schemas.`,
+                    `Schema '${field.schema}' is not registered in the catalog.`,
                 );
 
-            return parseSchema(scanner, structSchema, scanner.getOffset(), context);
+            return parseSchema(scanner, structSchema, scanner.getOffset(), schemas, context);
 
         case "array":
-            return applyArrayLayout(field, parseArrayItems(scanner, field, context));
+            return applyArrayLayout(field, parseArrayItems(scanner, field, schemas, context));
 
         default:
             throw new Error(`Unsupported type: ${field.type}.`);
@@ -192,6 +199,7 @@ function applyArrayLayout(field: ArrayField, items: ParsedValue[]): ParsedValue[
 function parseArrayItems(
     scanner: Scanner,
     field: ArrayField,
+    schemas: SaveMetadata["schemas"],
     context: ParsedStruct,
 ): ParsedValue[] {
     const items: ParsedValue[] = [];
@@ -199,16 +207,17 @@ function parseArrayItems(
 
     while (shouldContinue()) {
         if (field.content.contentMode === "schema") {
-            const schema = saveMetadata.schemas[field.content.schema];
+            const schema = schemas[field.content.schema];
 
             if (!schema) throw new Error(`Array schema '${field.content.schema}' was not found.`);
 
-            items.push(parseSchema(scanner, schema, scanner.getOffset(), context));
+            items.push(parseSchema(scanner, schema, scanner.getOffset(), schemas, context));
         } else {
             const value = parseField(
                 scanner,
                 { key: "", type: field.content.elementType },
                 scanner.getOffset(),
+                schemas,
                 context,
             );
 

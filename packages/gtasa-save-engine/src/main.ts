@@ -1,9 +1,18 @@
 import fs from "node:fs";
+import { resolve } from "node:path";
+import { parseArgs } from "node:util";
 import { parse } from "./parser";
-import { GtaSave } from "./types/saveGame";
+import { saveMetadata, selectBlocks } from "./schemas/saveMetadata";
 
 function main() {
-    const savePath = process.argv[2] ?? "./GTASAsf1.b";
+    const { values, positionals } = parseArgs({
+        allowPositionals: true,
+        options: { blocks: { type: "string" } },
+    });
+    if (positionals.length > 1) throw new Error("Expected at most one save path.");
+    const savePath = positionals[0] === undefined
+        ? "./GTASAsf1.b"
+        : resolve(process.env.INIT_CWD ?? process.cwd(), positionals[0]);
 
     if (!fs.existsSync(savePath)) {
         console.error(`[Error] Save file not found at: ${savePath}`);
@@ -18,7 +27,11 @@ function main() {
         nodeBuffer.byteLength,
     );
 
-    const parsedSave = parse<GtaSave>(uint8Array);
+    const metadata =
+        values.blocks === undefined
+            ? saveMetadata
+            : selectBlocks(values.blocks.split(",").map((id) => id.trim()), saveMetadata);
+    const parsedSave = parse(uint8Array, metadata);
 
     console.log("[Success] Initial structure parsed.");
     console.log(JSON.stringify(parsedSave, null, 2));

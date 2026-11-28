@@ -1,6 +1,6 @@
 # GTA San Andreas Save Engine
 
-A structured parser for GTA San Andreas save files (`.b`), plus a TUI (`gtasa-chronicle`) built on top of it to track how a save changes over time.
+A schema-driven parser for GTA San Andreas save files (`.b`). The repository also contains a placeholder for `gtasa-chronicle`, a planned application for tracking how a save changes over time.
 
 ## Why
 
@@ -15,8 +15,8 @@ This project turns that raw format into structured, typed data (JSON), which mak
 
 This is a monorepo with two packages:
 
-- **`gtasa-save-engine`** — the parser. Reads a `.b` file and produces a structured JSON representation of it, based on a schema describing each of the game's 28 save blocks. Framework-agnostic, no UI.
-- **`gtasa-chronicle`** — the application. A terminal UI, built on top of the engine, for observing how a save evolves across a play session or between sessions. It can also run in watcher mode: it monitors the game's save folder and, as soon as a new save file is written during gameplay, parses it and records it into the history automatically, with no manual step needed.
+- **`gtasa-save-engine`** reads the modeled blocks of a `.b` file and prints JSON through a development CLI.
+- **`gtasa-chronicle`** is reserved for a future terminal UI and watcher. Development begins after the engine is complete.
 
 ## How the parser works
 
@@ -25,21 +25,33 @@ The engine is a generic interpreter over a schema, not a hand-written parser per
 This means:
 
 - Adding support for a new block means writing a schema entry, not new parsing code.
-- Two layout styles from the source documentation are both supported directly: tables keyed by absolute offset, and sequential layouts with no fixed offsets (used for variable-length structures).
+- Two layout styles from the source documentation are supported directly. Offset layouts use positions relative to the start of the block payload or nested structure. Sequential layouts advance the cursor as fields are read.
 - Array fields support several sizing strategies found in the format: a fixed count, a count read inline before the array, a count referenced from an earlier field in the same struct, or a byte-length budget referenced from an earlier field.
 - Conditional fields, bit flags, struct nesting, and non-trivial memory layouts (such as an array stored in a different order than its logical shape) are all expressible in the schema without special-casing the engine.
 
-Blocks that don't yet have a schema entry are skipped over, not left unhandled — the engine scans forward for the next block boundary and continues, so the file can still be parsed in full while individual blocks are implemented incrementally.
+When inspecting selected blocks, the parser skips intervening payloads by scanning for the next `BLOCK` signature. This is a heuristic for format investigation. A matching sequence can occur inside a payload.
 
 ## Status
 
-Actively in progress. The save format has 28 data blocks; blocks 0 through 3 are currently modeled. The remaining blocks are being added incrementally, one at a time, verified against known save states.
+The default catalog reads blocks `00`–`12`. Block `07` (phone info) has an empty payload in the PC sample and appears as an empty object. These blocks have been checked for boundary alignment on one real PC save. Field semantics and compatibility with other editions still need validation.
 
-Checksum validation (present at the end of the save file, after all blocks) is planned for once the last block is reached.
+Full-file parsing and checksum validation are still pending.
+
+## Development
+
+Install dependencies with `npm ci` on the platform where you run the project. From the repository root:
+
+```sh
+npm run dev -- /path/to/GTASAsf1.b
+npm run dev -- /path/to/GTASAsf1.b --blocks block03,block12
+npm run typecheck
+```
+
+The workspace command `npm run dev -w gtasa-save-engine` also works. With no path argument, both commands look for `GTASAsf1.b` in the engine workspace. The CLI prints a status line followed by JSON. The project currently runs TypeScript through `tsx` and checks types with `tsc --noEmit`.
 
 ## Format corrections
 
-While implementing this, discrepancies with the existing WikiMods documentation have already been found and corrected in this project's schema — for example, a field documented as a 4-byte integer that is actually a 32-bit float, and a field documented as a single 4-dimensional vector that is actually two separate 2D vectors. Corrections like these are being tracked with the evidence used to verify them, with the intent of contributing fixes back upstream.
+The schemas record some differences from the community documentation, such as the two 2D direction vectors in a garage record. The car generator block stores 15 special plate slots even when its count of occupied slots is lower.
 
 ## Roadmap
 

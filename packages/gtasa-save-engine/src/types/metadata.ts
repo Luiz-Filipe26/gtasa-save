@@ -117,21 +117,7 @@ export interface SequenceSchemaDef {
 
 export type SchemaDef = OffsetSchemaDef | SequenceSchemaDef;
 
-export interface BaseBlockDef {
-    id: string;
-}
-
-export interface OffsetBlockDef extends BaseBlockDef {
-    orderType: "offset";
-    fields: OffsetFieldDef[];
-}
-
-export interface SequenceBlockDef extends BaseBlockDef {
-    orderType: "sequence";
-    fields: FieldDef[];
-}
-
-export type BlockDef = OffsetBlockDef | SequenceBlockDef;
+export type BlockDef = { id: string } & (SchemaDef | { scanForNextBlock: true });
 
 export interface SaveMetadata {
     blockStartSignature: string;

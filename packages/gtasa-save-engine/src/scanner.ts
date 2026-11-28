@@ -10,7 +10,7 @@ export class Scanner {
     }
 
     private ensure(bytes: number): void {
-        if (this.offset + bytes > this.data.length) {
+        if (!this.canRead(bytes)) {
             throw new Error(
                 `Scanner Error: Out of bounds. Tried to read ${bytes} bytes at offset ${this.offset}`,
             );
@@ -21,8 +21,8 @@ export class Scanner {
         return this.offset;
     }
 
-    public isAtEnd(): boolean {
-        return this.offset >= this.data.length;
+    public canRead(bytes: number): boolean {
+        return this.offset + bytes <= this.data.length;
     }
 
     public advance(): number {

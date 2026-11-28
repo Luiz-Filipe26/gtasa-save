@@ -6,9 +6,8 @@
         "packages/*"
     ],
     "scripts": {
-        "dev": "npm run dev --workspace=packages/gtasa-chronicle",
-        "build": "npm run build --workspace=packages/gtasa-save-engine && npm run build --workspace=packages/gtasa-chronicle",
-        "test": "npm test --workspaces"
+        "dev": "npm run dev --workspace=gtasa-save-engine --",
+        "typecheck": "npm run typecheck --workspace=gtasa-save-engine"
     },
     "license": "MIT"
 }

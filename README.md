@@ -35,9 +35,9 @@ When inspecting selected blocks, the parser skips intervening payloads by scanni
 
 ## Status
 
-The default catalog reads blocks `00`–`12`. Block `07` (phone info) has an empty payload in the PC sample and appears as an empty object. These blocks have been checked for boundary alignment on one real PC save. Field semantics and compatibility with other editions still need validation.
+The default catalog reads blocks `00`–`12`. Their boundaries were checked on 116 classic PC saves. Block `07` (phone info) has an empty payload in those saves and appears as an empty object. Pickup `coordsPacked` contains three signed 16-bit components. Divide each component by 8 to obtain world coordinates.
 
-Block `20` (tags) is available for investigation with `--blocks block20`. Its count and byte array align with the sample. Reaching it still requires scanning past blocks without schemas, and the sample contains only one paint state.
+Block `20` (tags) is available for investigation with `--blocks block20`. It returns the count and raw alpha bytes. The game counts a tag as completed when its alpha exceeds 228. Reaching this block still requires scanning past blocks without schemas.
 
 Full-file parsing and checksum validation are still pending.
 

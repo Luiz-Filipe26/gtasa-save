@@ -60,11 +60,17 @@ Corroborate format claims as needed with documentation, independent implementati
 
 Choose clear English names for schemas and fields based on the evidence and the needs of engine consumers. Prefer the project's own consistent domain vocabulary over mechanically adopting identifiers from external implementations or documentation. Preserve unknown values under names that express the uncertainty, and update provisional names when the meaning is established. Comments should capture constraints, evidence, disagreements, or reasoning that the declaration alone cannot convey.
 
+Keep raw stored values when they support faithful writes. Document the conversion for packed values and derive gameplay views separately. For example, keep tag alpha as a byte and count a tag as completed when its alpha is greater than 228.
+
 ## Serialization and Data Fidelity
 
 Design parser changes with the required reverse serialization in mind. Preserve unknown bytes, relevant padding, unnamed bits, reserved values, and physically stored records needed to reconstruct the file or maintain its integrity. Model physical capacity separately from logical occupancy when they differ.
 
 Check whether each transformation is invertible. Boolean conversion can collapse distinct stored values. Named flags can omit unknown bits. String decoding can lose bytes after a terminator or change the byte representation. Reshaping a matrix must retain enough information to restore its physical order. Avoid new unnecessary losses and record unresolved fidelity issues for the serialization work.
+
+Decode floating-point values as stored, including NaN and infinity. For faithful serialization, retain the original bits of unchanged floats, including NaN sign and payload and negative zero. JSON inspection output cannot preserve this representation.
+
+For classic PC saves, the tail begins after the last of the 28 logical blocks and ends before the checksum. Treat it as opaque binary padding outside the block catalog. Preserve its bytes for faithful reconstruction and include them in the checksum. Exclude padding from Chronicle's future semantic comparisons. Use padding patterns as provenance clues and validate integrity independently.
 
 Reuse the declarative metadata for serialization where its semantics apply. Use byte-for-byte round trips as an important verification goal and investigate any differences. Distinguish established format normalization from data loss. Derive byte layout, padding, reconstruction, and integrity rules from evidence.
 
@@ -79,7 +85,8 @@ Run the parser and examine its output when changing schemas. Verify the relevant
 ## Documentation and Language
 
 - Use English for code, identifiers, comments, versioned documentation, and commit messages. Use Portuguese for private investigation notes and direct communication with the project owner.
-- Keep durable rules in this file and user-facing usage and status in `README.md`. The future `REFERENCES.md` will catalog and evaluate format sources. Keep changing hypotheses, limitations, and open work in `packages/gtasa-save-engine/private.local/TODO.md` where available.
+- Keep durable rules in this file and user-facing usage and status in `README.md`. Under `packages/gtasa-save-engine/private.local/`, keep the format source catalog in `REFERENCES.md`, local reference materials in `references/`, and open technical work in `TODO.md`.
+- Keep the private corpus and its catalogs under `private.local/saves/`. Record provenance, hashes, and the evidence for each classification. Use regular saves as the primary development corpus and keep suspected and spurious saves separate for investigation and robustness checks.
 - Keep private saves and research artifacts, installed dependencies, and secrets out of version control. Keep credentials and sensitive values out of logs and documentation.
 
 ## Version Control

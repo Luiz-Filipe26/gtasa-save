@@ -899,6 +899,31 @@ export const saveMetadata: SaveMetadata = {
         },
     ],
 };
+
+export const investigationMetadata: SaveMetadata = {
+    ...saveMetadata,
+    blocks: [
+        ...saveMetadata.blocks,
+        ...Array.from({ length: 7 }, (_, index): BlockDef => ({
+            id: `block${13 + index}`,
+            scanForNextBlock: true,
+        })),
+        {
+            id: "block20-tags",
+            orderType: "sequence",
+            fields: [
+                { key: "totalTagsInPool", type: "uint32" },
+                {
+                    key: "tagsPaintStatus",
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "uint8" },
+                    size: { sizeMode: "dynamicRef", countRef: "totalTagsInPool" },
+                },
+            ],
+        },
+    ],
+};
+
 export function selectBlocks(blockIds: string[], metadata: SaveMetadata): SaveMetadata {
     const selected = new Set(
         blockIds.map((id) => {

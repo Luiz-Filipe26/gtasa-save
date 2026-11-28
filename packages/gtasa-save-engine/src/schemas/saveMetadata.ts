@@ -91,7 +91,7 @@ export const saveMetadata = {
                 { key: "minY", type: "float32" },
                 { key: "maxY", type: "float32" },
                 { key: "doorState", type: "float32" },
-                { key: "doorTimer", type: "float32" },
+                { key: "doorTimer", type: "uint32" },
                 { key: "garageName", type: "char", length: 8 },
                 { key: "originalType", type: "uint16" },
                 { key: "_align2", type: "skip", length: 2 },

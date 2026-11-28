@@ -359,9 +359,9 @@ export const saveMetadata = {
                 { key: "ammoOrMaxAssetValue", type: "uint32" }, // 0x08 dword
                 { key: "timer", type: "uint32" }, // 0x0C dword
                 {
-                    key: "coordsScaled", // 0x10 word[3] (x, y, z) * 3
+                    key: "coordsPacked", // 0x10 int16[3]. Divide each component by 8 for world coordinates.
                     type: "array",
-                    content: { contentMode: "primitive", elementType: "uint16" },
+                    content: { contentMode: "primitive", elementType: "int16" },
                     size: { sizeMode: "fixed", count: 3 },
                 },
                 { key: "assetRate", type: "uint16" }, // 0x16 word

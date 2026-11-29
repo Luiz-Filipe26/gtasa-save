@@ -9,16 +9,23 @@ import {
     PrimitiveType,
     VectorType,
     ArrayField,
+    ArrayContent,
+    IntegerType,
+    PRIMITIVE_SIZES,
 } from "./types/metadata";
 import { ParsedFlags, ParsedStruct, ParsedValue, Vec2, Vec3 } from "./types/saveGame";
 
-const SIMPLE_READERS: Record<PrimitiveType | VectorType, (s: Scanner) => ParsedValue> = {
+const INTEGER_READERS: Record<IntegerType, (s: Scanner) => number> = {
     uint8: (s) => s.readUint8(),
     int8: (s) => s.readInt8(),
     uint16: (s) => s.readUint16(),
     int16: (s) => s.readInt16(),
     uint32: (s) => s.readUint32(),
     int32: (s) => s.readInt32(),
+};
+
+const SIMPLE_READERS: Record<PrimitiveType | VectorType, (s: Scanner) => ParsedValue> = {
+    ...INTEGER_READERS,
     float32: (s) => s.readFloat32(),
     bool8: (s) => s.readUint8() !== 0,
     bool32: (s) => s.readUint32() !== 0,
@@ -239,22 +246,39 @@ function parseArrayItems(
 ): ParsedValue[] {
     const items: ParsedValue[] = [];
     const shouldContinue = createIterationCondition(scanner, field, context);
+    const terminated = field.size.sizeMode === "terminator";
 
     while (shouldContinue()) {
-        if (field.content.contentMode === "schema") {
-            const schema = schemas[field.content.schema];
-
-            if (!schema) throw new Error(`Array schema '${field.content.schema}' was not found.`);
-
-            items.push(parseSchema(scanner, schema, scanner.getOffset(), schemas, context));
-        } else if (field.content.contentMode === "flags") {
-            items.push(parseFlags(scanner, field.content));
-        } else {
-            items.push(SIMPLE_READERS[field.content.elementType](scanner));
+        const offset = scanner.getOffset();
+        try {
+            items.push(parseArrayItem(scanner, field.content, schemas, context));
+        } catch (error) {
+            if (!terminated) throw error;
+            throw new Error(`Cannot read an item of array '${field.key}' at offset ${offset}.`, {
+                cause: error,
+            });
+        }
+        if (terminated && scanner.getOffset() <= offset) {
+            throw new Error(`Item of array '${field.key}' consumed no bytes at offset ${offset}.`);
         }
     }
 
     return items;
+}
+
+function parseArrayItem(
+    scanner: Scanner,
+    content: ArrayContent,
+    schemas: SaveMetadata["schemas"],
+    context: ParsedStruct,
+): ParsedValue {
+    if (content.contentMode === "schema") {
+        const schema = schemas[content.schema];
+        if (!schema) throw new Error(`Array schema '${content.schema}' was not found.`);
+        return parseSchema(scanner, schema, scanner.getOffset(), schemas, context);
+    }
+    if (content.contentMode === "flags") return parseFlags(scanner, content);
+    return SIMPLE_READERS[content.elementType](scanner);
 }
 
 function createIterationCondition(
@@ -262,12 +286,37 @@ function createIterationCondition(
     field: ArrayField,
     context: ParsedStruct,
 ): () => boolean {
-    if (field.size.sizeMode === "byteSize") {
-        const totalBytes = context[field.size.byteSize];
+    const size = field.size;
+    if (size.sizeMode === "terminator") {
+        const width = PRIMITIVE_SIZES[size.type];
+        const signed = size.type.startsWith("int");
+        const bits = width * 8;
+        const limit = 2 ** (signed ? bits - 1 : bits);
+        const minimum = signed ? -limit : 0;
+        if (!Number.isInteger(size.value) || size.value < minimum || size.value >= limit) {
+            throw new Error(`Invalid ${size.type} terminator for array '${field.key}': ${size.value}.`);
+        }
+
+        const read = INTEGER_READERS[size.type];
+        return () => {
+            const offset = scanner.getOffset();
+            if (!scanner.canRead(width)) {
+                throw new Error(
+                    `Missing or truncated terminator for array '${field.key}' at offset ${offset}.`,
+                );
+            }
+            if (read(scanner) === size.value) return false;
+            scanner.seek(offset);
+            return true;
+        };
+    }
+
+    if (size.sizeMode === "byteSize") {
+        const totalBytes = context[size.byteSize];
 
         if (typeof totalBytes !== "number") {
             throw new Error(
-                `Referenced byteSize field '${field.size.byteSize}' was not found in the current context.`,
+                `Referenced byteSize field '${size.byteSize}' was not found in the current context.`,
             );
         }
 
@@ -276,21 +325,31 @@ function createIterationCondition(
         return () => scanner.getOffset() < endOffset;
     }
 
-    const count =
-        field.size.sizeMode === "fixed"
-            ? field.size.count
-            : field.size.sizeMode === "dynamicRef"
-                ? context[field.size.countRef]
-                : scanner.readUint32();
-
-    if (field.size.sizeMode === "dynamicRef" && typeof count !== "number") {
-        throw new Error(
-            `Dynamic reference '${field.size.countRef}' was not found in the current context for field '${field.key}'.`,
-        );
+    let count: number;
+    if (size.sizeMode === "fixed") {
+        count = size.count;
+    } else if (size.sizeMode === "dynamicRef") {
+        const reference = context[size.countRef];
+        if (typeof reference !== "number") {
+            throw new Error(
+                `Dynamic reference '${size.countRef}' was not found in the current context for field '${field.key}'.`,
+            );
+        }
+        count = reference;
+    } else {
+        const offset = scanner.getOffset();
+        const prefix = scanner.readUint32();
+        const adjustment = size.adjustment ?? 0;
+        count = prefix + adjustment;
+        if (!Number.isSafeInteger(adjustment) || !Number.isSafeInteger(count) || count < 0) {
+            throw new Error(
+                `Invalid count for array '${field.key}' at offset ${offset}: prefix ${prefix}, adjustment ${adjustment}.`,
+            );
+        }
     }
 
     let i = 0;
-    return () => i++ < (count as number);
+    return () => i++ < count;
 }
 
 function checkCondition(field: FieldDef, context: ParsedStruct): boolean {

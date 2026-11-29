@@ -18,13 +18,16 @@ export type ConditionDef =
     | { mode: "notIn"; field: string; notIn: readonly (number | string)[] }
     | { mode: "equals"; field: string; value: number | string | boolean };
 
-export type PrimitiveType =
+export type IntegerType =
     | "uint8"
     | "int8"
     | "uint16"
     | "int16"
     | "uint32"
-    | "int32"
+    | "int32";
+
+export type PrimitiveType =
+    | IntegerType
     | "float32"
     | "bool8"
     | "bool32";
@@ -80,7 +83,8 @@ export type ArrayContent =
     | { contentMode: "primitive"; elementType: PrimitiveType | VectorType };
 
 export type ArraySize =
-    | { sizeMode: "prefix" }
+    | { sizeMode: "prefix"; adjustment?: number }
+    | { sizeMode: "terminator"; type: IntegerType; value: number }
     | { sizeMode: "fixed"; count: number }
     | { sizeMode: "byteSize"; byteSize: string }
     | { sizeMode: "dynamicRef"; countRef: string };

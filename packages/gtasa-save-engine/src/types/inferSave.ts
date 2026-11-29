@@ -12,6 +12,7 @@ type ScalarValue = {
     int32: number;
     float32: number;
     bool8: boolean;
+    bool32: boolean;
     vec2: Vec2;
     vec3: Vec3;
     char: string;

@@ -20,6 +20,7 @@ const SIMPLE_READERS: Record<PrimitiveType | VectorType, (s: Scanner) => ParsedV
     int32: (s) => s.readInt32(),
     float32: (s) => s.readFloat32(),
     bool8: (s) => s.readUint8() !== 0,
+    bool32: (s) => s.readUint32() !== 0,
     vec2: (s): Vec2 => ({ x: s.readFloat32(), y: s.readFloat32() }),
     vec3: (s): Vec3 => ({
         x: s.readFloat32(),

@@ -6,6 +6,7 @@ export const PRIMITIVE_SIZES: Record<PrimitiveType | VectorType, number> = {
     int16: 2,
     uint32: 4,
     int32: 4,
+    bool32: 4,
     float32: 4,
     vec2: 8,
     vec3: 12,
@@ -23,7 +24,8 @@ export type PrimitiveType =
     | "uint32"
     | "int32"
     | "float32"
-    | "bool8";
+    | "bool8"
+    | "bool32";
 
 export type VectorType = "vec2" | "vec3";
 

@@ -10,6 +10,8 @@ export const PRIMITIVE_SIZES: Record<PrimitiveType | VectorType, number> = {
     float32: 4,
     vec2: 8,
     vec3: 12,
+    packedVec2: 4,
+    packedVec3: 6,
 };
 
 export type ConditionDef =
@@ -27,7 +29,7 @@ export type PrimitiveType =
     | "bool8"
     | "bool32";
 
-export type VectorType = "vec2" | "vec3";
+export type VectorType = "vec2" | "vec3" | "packedVec2" | "packedVec3";
 
 export interface BaseField {
     key: string;

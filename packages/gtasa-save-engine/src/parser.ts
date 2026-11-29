@@ -27,6 +27,12 @@ const SIMPLE_READERS: Record<PrimitiveType | VectorType, (s: Scanner) => ParsedV
         y: s.readFloat32(),
         z: s.readFloat32(),
     }),
+    packedVec2: (s): Vec2 => ({ x: s.readInt16(), y: s.readInt16() }),
+    packedVec3: (s): Vec3 => ({
+        x: s.readInt16(),
+        y: s.readInt16(),
+        z: s.readInt16(),
+    }),
 };
 
 const FLAG_READERS = {

@@ -15,6 +15,8 @@ type ScalarValue = {
     bool32: boolean;
     vec2: Vec2;
     vec3: Vec3;
+    packedVec2: Vec2;
+    packedVec3: Vec3;
     char: string;
     skip: string;
 };

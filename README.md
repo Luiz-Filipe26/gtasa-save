@@ -28,20 +28,22 @@ This means:
 
 - Adding support for a new block means writing a schema entry, not new parsing code.
 - Two layout styles from the source documentation are supported directly. Offset layouts use positions relative to the start of the block payload or nested structure. Sequential layouts advance the cursor as fields are read.
-- Array fields support several sizing strategies found in the format: a fixed count, a count read inline before the array, a count referenced from an earlier field in the same struct, or a byte-length budget referenced from an earlier field.
+- Array fields can use a fixed count, a count read before the array, a count or byte budget from an earlier field, or an integer terminator checked at the start of each element.
 - Conditional fields, bit flags, struct nesting, and non-trivial memory layouts (such as an array stored in a different order than its logical shape) are all expressible in the schema without special-casing the engine.
 
 A schema with `sizePrefix` declares whether the prefix is validated and uses `sizeGuard` for the body size. The body size excludes the prefix, and the parsed result omits the prefix. Flag encodings can reserve a sentinel value represented by `null`, including in arrays.
+
+For a prefixed array, `adjustment` is added to the stored count to determine how many elements to read. A terminated array consumes its marker once and returns the preceding elements. These framing values are omitted from the result. A future writer will derive the stored count as the array length minus the adjustment and emit a terminator after the last element where required.
 
 When inspecting selected blocks, the parser skips intervening payloads by scanning for the next `BLOCK` signature. This is a heuristic for format investigation. A matching sequence can occur inside a payload.
 
 ## Status
 
-The default catalog reads blocks `00`–`19`. Their boundaries were checked on 116 classic PC saves. Blocks `07` (phone info), `13` (ped generators), and `14` (audio script objects) have empty payloads in those saves and appear as empty objects. Block `15` models the fixed player-info record, `16` named statistics and homogeneous tables, `17` all 210 physical set-piece slots, `18` 26,316 streaming slots with named flags or `null` for the `0xff` sentinel, and `19` 32 records of named pedestrian relationship flags. Packed pickup and vehicle generator coordinates are objects with three signed 16-bit components. Divide each component by 8 to obtain world coordinates. Set Pieces use packed coordinate pairs and retain the stored values.
+The default catalog reads all 28 blocks sequentially. Their boundaries were checked on 116 classic PC saves. Blocks `07` (phone info), `13` (ped generators), and `14` (audio script objects) have empty payloads in those saves and appear as empty objects. Block `15` models the fixed player-info record, `16` named statistics and homogeneous tables, `17` all 210 physical set-piece slots, `18` 26,316 streaming slots with named flags or `null` for the `0xff` sentinel, and `19` 32 records of named pedestrian relationship flags. Packed pickup and vehicle generator coordinates are objects with three signed 16-bit components. Divide each component by 8 to obtain world coordinates. Set Pieces use packed coordinate pairs and retain the stored values.
 
-Block `20` (tags) is available for investigation with `--blocks block20`. It returns the count and raw alpha bytes. The game counts a tag as completed when its alpha exceeds 228. Selection still scans past preceding blocks rather than interpreting their schemas. Blocks `21`–`27` are not yet modeled.
+Block `20` returns raw `tagAlphas`. The game counts a tag as completed when its alpha exceeds 228. Block `21` returns `iplRequestFlags`, where array index `i` corresponds to pool slot `i + 1`. Slot `0` (`generic`) counts toward the stored capacity and has no flag in the save. Blocks `22`–`24` contain shopping state, gang wars, and unique stunt jumps.
 
-Full-file parsing and checksum validation are still pending. The catalog currently ends after block `19`; opaque padding and the remaining blocks are outside the default parse result.
+Block `25` preserves the entry-exit stack and the directed connections. The `int16(-1)` at the start of a record ends the connection array. The same value in a record's destination field means the entry is unlinked. Block `26` preserves radio histories and the radio's own snapshot of progress flags. Block `27` holds five user 3D marker slots. The default parse stops at the end of block `27`. Tail handling and checksum validation are pending.
 
 ## Reverse serialization and domain lookups
 
@@ -67,7 +69,7 @@ The schemas record some differences from the community documentation, such as th
 
 ## Roadmap
 
-- Model blocks `20`–`27` and the opaque file tail, then validate full-file parsing.
+- Handle the opaque file tail and validate full-file parsing.
 - Watcher mode: detect and record new saves automatically as they're written during gameplay.
 - Checksum validation on load.
 - Round-trip support (encode back to a valid `.b` file), enabling safe save editing.

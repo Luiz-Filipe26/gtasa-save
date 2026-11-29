@@ -593,6 +593,149 @@ export const saveMetadata = {
             ],
         },
         // --- End: Block 19 Schemas ---
+        shoppingPriceModifierSchema: {
+            orderType: "sequence",
+            sizeGuard: 8,
+            fields: [
+                // The section determines whether the key is a hash, model ID, weapon type, or code.
+                { key: "itemKey", type: "uint32" },
+                { key: "price", type: "uint32" },
+            ],
+        },
+        stuntJumpBoundsSchema: {
+            orderType: "sequence",
+            sizeGuard: 0x18,
+            fields: [
+                { key: "min", type: "vec3" },
+                { key: "max", type: "vec3" },
+            ],
+        },
+        stuntJumpSchema: {
+            orderType: "sequence",
+            sizeGuard: 0x44,
+            fields: [
+                { key: "startBounds", type: "struct", schema: "stuntJumpBoundsSchema" },
+                { key: "landingBounds", type: "struct", schema: "stuntJumpBoundsSchema" },
+                { key: "cameraCoords", type: "vec3" },
+                { key: "reward", type: "int32" },
+                { key: "completed", type: "bool8" },
+                { key: "discovered", type: "bool8" },
+                { key: "_align", type: "skip", length: 2 },
+            ],
+        },
+        entryExitConnectionSchema: {
+            orderType: "sequence",
+            sizeGuard: 6,
+            fields: [
+                { key: "sourceIndex", type: "int16" },
+                {
+                    key: "flags",
+                    type: "flags",
+                    size: 2,
+                    bits: {
+                        // The IPL loader copies bit 0, but its effect on interiors is unknown.
+                        unknownInterior: 0,
+                        skipDoorTask: 1,
+                        createLinkedPair: 2,
+                        // Sources disagree which reward bit is propagated to the linked entrance.
+                        rewardInterior: 3,
+                        usedRewardEntrance: 4,
+                        // The transition checks cars and bikes. Aircraft use remains unverified.
+                        allowCarsAndAircraft: 5,
+                        allowBikesAndMotorcycles: 6,
+                        // IPL documentation suggests this meaning. The reconstructed foot check tests bit 11.
+                        disableOnFoot: 7,
+                        // The commented transition reconstruction uses this bit to warp the NPC group.
+                        acceptNpcGroup: 8,
+                        // Bit 9 also skips the door task. Its link to dates or fading is unverified.
+                        unknownTransitionFlag9: 9,
+                        // The reconstructed constructor can randomize burglary hours. Verify in the original.
+                        burglaryTimingFlag: 10,
+                        disableExit: 11,
+                        burglaryAccess: 12,
+                        enteredWithoutExit: 13,
+                        accessEnabled: 14,
+                        deleteEntryExit: 15,
+                    },
+                },
+                // A destination of -1 is an unlinked entry. Only a source of -1 ends the array.
+                { key: "destinationIndex", type: "int16" },
+            ],
+        },
+        radioStationHistorySchema: {
+            orderType: "sequence",
+            sizeGuard: 0x110,
+            fields: [
+                // The game initializes unused entries in each history to -1.
+                {
+                    key: "musicTrackIndices",
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "int8" },
+                    size: { sizeMode: "fixed", count: 20 },
+                },
+                {
+                    key: "stationIdentIndices",
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "int32" },
+                    size: { sizeMode: "fixed", count: 8 },
+                },
+                {
+                    key: "advertIndices",
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "int32" },
+                    size: { sizeMode: "fixed", count: 40 },
+                },
+                {
+                    key: "djBanterIndices",
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "int32" },
+                    size: { sizeMode: "fixed", count: 15 },
+                },
+            ],
+        },
+        radioProgressSnapshotSchema: {
+            orderType: "sequence",
+            sizeGuard: 23,
+            fields: [
+                // Cached progression indicators used to detect changes for DJ banter.
+                { key: "cityProgressStage", type: "uint8" },
+                { key: "casinoArcUnlocked", type: "bool8" },
+                { key: "theMeatBusinessMissionAccomplished", type: "bool8" },
+                { key: "stMarksBistroMissionAccomplished", type: "bool8" },
+                { key: "localLiquorStoreMissionAccomplished", type: "bool8" },
+                { key: "monsterMissionAccomplished", type: "bool8" },
+                { key: "interdictionMissionAccomplished", type: "bool8" },
+                { key: "learningToFlyMissionAccomplished", type: "bool8" },
+                { key: "blackProjectMissionAccomplished", type: "bool8" },
+                { key: "greenGooMissionAccomplished", type: "bool8" },
+                { key: "mikeTorenoMissionAccomplished", type: "bool8" },
+                { key: "greenSabreTransitionCompleted", type: "bool8" },
+                { key: "aHomeInTheHillsMissionAccomplished", type: "bool8" },
+                { key: "rydersMissionRobbingUncleSamAccomplished", type: "bool8" },
+                { key: "riotMissionAccomplished", type: "bool8" },
+                { key: "fiveFiveFiveWeTipCompletionMilestone", type: "bool8" },
+                { key: "housePartyMilestoneReached", type: "bool8" },
+                { key: "driveThruMissionAccomplished", type: "bool8" },
+                { key: "areYouGoingToSanFierroMissionAccomplished", type: "bool8" },
+                { key: "highNoonMissionAccomplished", type: "bool8" },
+                { key: "theGreenSabreMissionAccomplished", type: "bool8" },
+                { key: "catalinaRobberyArcStarted", type: "bool8" },
+                { key: "farewellMyLoveRaceStarted", type: "bool8" },
+            ],
+        },
+        user3dMarkerSchema: {
+            orderType: "sequence",
+            sizeGuard: 0x1c,
+            fields: [
+                { key: "inUse", type: "bool8" },
+                { key: "_align", type: "skip", length: 3 },
+                { key: "coords", type: "vec3" },
+                // Rendering uses the low byte of each stored 32-bit channel.
+                { key: "red", type: "uint32" },
+                { key: "green", type: "uint32" },
+                { key: "blue", type: "uint32" },
+            ],
+        },
     },
     blocks: [
         {
@@ -1285,29 +1428,29 @@ export const saveMetadata = {
                 { key: "donPeyoteMissionAccomplished", type: "bool32" },
                 { key: "localLiquorStoreMissionAccomplished", type: "bool32" },
                 { key: "badlandsMissionAccomplished", type: "bool32" },
-                { key: "playingTime", type: "int32" },
+                { key: "monsterMissionAccomplished", type: "bool32" },
                 { key: "hiddenPackagesFound", type: "int32" },
                 { key: "tagsSprayed", type: "int32" }, // SCM 322 can differ from the tag pool.
-                { key: "leastFavoriteGang", type: "int32" },
+                { key: "greenSabreTransitionCompleted", type: "bool32" },
                 { key: "gangMembersKilled", type: "int32" },
                 { key: "criminalsKilled", type: "int32" },
                 { key: "mostFavoriteRadioStation", type: "int32" },
-                { key: "leastFavoriteRadioStation", type: "int32" },
-                { key: "currentWeaponSkill", type: "int32" },
-                { key: "weaponSkillLevels", type: "int32" },
-                { key: "pilotRanking", type: "int32" },
-                { key: "strongestGang", type: "int32" },
-                { key: "secondStrongestGang", type: "int32" },
-                { key: "thirdStrongestGang", type: "int32" },
+                { key: "casinoArcUnlocked", type: "bool32" },
+                { key: "theMeatBusinessMissionAccomplished", type: "bool32" },
+                { key: "stMarksBistroMissionAccomplished", type: "bool32" },
+                { key: "interdictionMissionAccomplished", type: "bool32" },
+                { key: "learningToFlyMissionAccomplished", type: "bool32" },
+                { key: "blackProjectMissionAccomplished", type: "bool32" },
+                { key: "greenGooMissionAccomplished", type: "bool32" },
                 { key: "moneyLostGambling", type: "int32" },
                 { key: "riotMissionAccomplished", type: "bool32" },
-                { key: "gangStrength", type: "int32" },
-                { key: "territoryUnderControl", type: "int32" },
+                { key: "fiveFiveFiveWeTipCompletionMilestone", type: "bool32" },
+                { key: "housePartyMilestoneReached", type: "bool32" },
                 { key: "areYouGoingToSanFierroMissionAccomplished", type: "bool32" },
                 { key: "highNoonMissionAccomplished", type: "bool32" },
                 { key: "theGreenSabreMissionAccomplished", type: "bool32" },
-                { key: "unknownStat341", type: "int32" },
-                { key: "unknownStat342", type: "int32" },
+                { key: "catalinaRobberyArcStarted", type: "bool32" },
+                { key: "farewellMyLoveRaceStarted", type: "bool32" },
                 {
                     key: "pedKillsByType",
                     type: "array",
@@ -1390,30 +1533,149 @@ export const saveMetadata = {
                 },
             ],
         },
-    ],
-} as const satisfies SaveMetadata;
-
-export type GtaSave = InferSave<typeof saveMetadata>;
-
-export const investigationMetadata = {
-    ...saveMetadata,
-    blocks: [
-        ...saveMetadata.blocks,
         {
             id: "block20-tags",
             orderType: "sequence",
             fields: [
-                { key: "totalTagsInPool", type: "uint32" },
                 {
-                    key: "tagsPaintStatus",
+                    // The original PC loader uses the initialized tag pool. Alpha > 228 counts as complete.
+                    key: "tagAlphas",
                     type: "array",
                     content: { contentMode: "primitive", elementType: "uint8" },
-                    size: { sizeMode: "dynamicRef", countRef: "totalTagsInPool" },
+                    size: { sizeMode: "prefix" },
+                },
+            ],
+        },
+        {
+            id: "block21-iplStore",
+            orderType: "sequence",
+            fields: [
+                {
+                    // The capacity prefix includes slot 0 (generic), which has no saved flag.
+                    // Array index i represents pool slot i + 1.
+                    key: "iplRequestFlags",
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "bool8" },
+                    size: { sizeMode: "prefix", adjustment: -1 },
+                },
+            ],
+        },
+        {
+            id: "block22-shopping",
+            orderType: "sequence",
+            fields: [
+                {
+                    key: "priceModifiers",
+                    type: "array",
+                    content: { contentMode: "schema", schema: "shoppingPriceModifierSchema" },
+                    size: { sizeMode: "prefix" },
+                },
+                {
+                    // Indexed by item row in the prices section of shopping.dat.
+                    key: "itemsPurchased",
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "bool8" },
+                    size: { sizeMode: "prefix" },
+                },
+            ],
+        },
+        {
+            id: "block23-gangWars",
+            orderType: "sequence",
+            sizePrefix: { type: "uint32", validate: false },
+            sizeGuard: 0x58,
+            fields: [
+                { key: "enabled", type: "bool8" },
+                { key: "_align1", type: "skip", length: 3 },
+                { key: "offensiveStage", type: "uint32" },
+                { key: "offensiveStageStartedAt", type: "uint32" },
+                { key: "zoneInfoIndex", type: "int32" },
+                { key: "navigationZoneIndex", type: "int32" },
+                { key: "playerCoordsAtStart", type: "vec3" },
+                { key: "primaryEnemyGangId", type: "uint32" },
+                { key: "secondaryEnemyGangId", type: "uint32" },
+                { key: "warFerocity", type: "int32" },
+                { key: "playerLastInAreaAt", type: "uint32" },
+                { key: "defensiveStage", type: "uint32" },
+                { key: "timeUntilNextAttack", type: "float32" },
+                { key: "attackCoords", type: "vec3" },
+                { key: "fightTimer", type: "uint32" },
+                { key: "attackRadarBlipHandle", type: "int32" },
+                { key: "playerNearby", type: "bool8" },
+                { key: "_align2", type: "skip", length: 3 },
+                { key: "territoryControlledFraction", type: "float32" },
+                { key: "difficulty", type: "float32" },
+            ],
+        },
+        {
+            id: "block24-stuntJumps",
+            orderType: "sequence",
+            fields: [
+                {
+                    key: "jumps",
+                    type: "array",
+                    content: { contentMode: "schema", schema: "stuntJumpSchema" },
+                    size: { sizeMode: "prefix" },
+                },
+            ],
+        },
+        {
+            id: "block25-entryExits",
+            orderType: "sequence",
+            fields: [
+                {
+                    key: "entryExitStack",
+                    type: "array",
+                    content: { contentMode: "primitive", elementType: "uint16" },
+                    size: { sizeMode: "prefix" },
+                },
+                {
+                    key: "connections",
+                    type: "array",
+                    content: { contentMode: "schema", schema: "entryExitConnectionSchema" },
+                    size: { sizeMode: "terminator", type: "int16", value: -1 },
+                },
+            ],
+        },
+        {
+            id: "block26-radio",
+            orderType: "sequence",
+            sizeGuard: 0xefc,
+            fields: [
+                {
+                    // The station index follows eRadioID, including User Tracks and Off.
+                    key: "stationHistories",
+                    type: "array",
+                    content: { contentMode: "schema", schema: "radioStationHistorySchema" },
+                    size: { sizeMode: "fixed", count: 14 },
+                },
+                { key: "progressSnapshot", type: "struct", schema: "radioProgressSnapshotSchema" },
+                // The reconstructed reset sets day, hour, duration, and index to 0xff.
+                { key: "lastProgressChangeDayOfMonth", type: "uint8" },
+                { key: "lastProgressChangeHour", type: "uint8" },
+                { key: "specialBanterWindowHours", type: "uint8" },
+                // 1: city transition, 2: mission, 3: idle or expired.
+                { key: "specialBanterState", type: "uint8" },
+                { key: "specialBanterIndex", type: "uint8" },
+            ],
+        },
+        {
+            id: "block27-user3dMarkers",
+            orderType: "sequence",
+            sizeGuard: 0x8c,
+            fields: [
+                {
+                    key: "markers",
+                    type: "array",
+                    content: { contentMode: "schema", schema: "user3dMarkerSchema" },
+                    size: { sizeMode: "fixed", count: 5 },
                 },
             ],
         },
     ],
 } as const satisfies SaveMetadata;
+
+export type GtaSave = InferSave<typeof saveMetadata>;
 
 // Selection keeps the registry and the possible block definitions, but loses fixed positions.
 type SelectedMetadata<M extends SaveMetadata> = M extends SaveMetadata ? {

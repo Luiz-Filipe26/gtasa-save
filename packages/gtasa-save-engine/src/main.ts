@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "./parser";
-import { investigationMetadata, saveMetadata, selectBlocks } from "./schemas/saveMetadata";
+import { saveMetadata, selectBlocks } from "./schemas/saveMetadata";
 
 function main() {
     const { values, positionals } = parseArgs({
@@ -30,7 +30,7 @@ function main() {
     const metadata =
         values.blocks === undefined
             ? saveMetadata
-            : selectBlocks(values.blocks.split(",").map((id) => id.trim()), investigationMetadata);
+            : selectBlocks(values.blocks.split(",").map((id) => id.trim()), saveMetadata);
     const parsedSave = parse(uint8Array, metadata);
 
     console.log("[Success] Initial structure parsed.");

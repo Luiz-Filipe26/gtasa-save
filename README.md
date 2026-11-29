@@ -31,15 +31,23 @@ This means:
 - Array fields support several sizing strategies found in the format: a fixed count, a count read inline before the array, a count referenced from an earlier field in the same struct, or a byte-length budget referenced from an earlier field.
 - Conditional fields, bit flags, struct nesting, and non-trivial memory layouts (such as an array stored in a different order than its logical shape) are all expressible in the schema without special-casing the engine.
 
+A schema with `sizePrefix` declares whether the prefix is validated and uses `sizeGuard` for the body size. The body size excludes the prefix, and the parsed result omits the prefix. Flag encodings can reserve a sentinel value represented by `null`, including in arrays.
+
 When inspecting selected blocks, the parser skips intervening payloads by scanning for the next `BLOCK` signature. This is a heuristic for format investigation. A matching sequence can occur inside a payload.
 
 ## Status
 
-The default catalog reads blocks `00`–`12`. Their boundaries were checked on 116 classic PC saves. Block `07` (phone info) has an empty payload in those saves and appears as an empty object. Pickup `coordsPacked` contains three signed 16-bit components. Divide each component by 8 to obtain world coordinates.
+The default catalog reads blocks `00`–`19`. Their boundaries were checked on 116 classic PC saves. Blocks `07` (phone info), `13` (ped generators), and `14` (audio script objects) have empty payloads in those saves and appear as empty objects. Block `15` models the fixed player-info record, `16` named statistics and homogeneous tables, `17` all 210 physical set-piece slots, `18` 26,316 streaming slots with named flags or `null` for the `0xff` sentinel, and `19` 32 records of named pedestrian relationship flags. Packed pickup and vehicle generator coordinates are objects with three signed 16-bit components. Divide each component by 8 to obtain world coordinates. Set Pieces use packed coordinate pairs and retain the stored values.
 
-Block `20` (tags) is available for investigation with `--blocks block20`. It returns the count and raw alpha bytes. The game counts a tag as completed when its alpha exceeds 228. Reaching this block still requires scanning past blocks without schemas.
+Block `20` (tags) is available for investigation with `--blocks block20`. It returns the count and raw alpha bytes. The game counts a tag as completed when its alpha exceeds 228. Selection still scans past preceding blocks rather than interpreting their schemas. Blocks `21`–`27` are not yet modeled.
 
-Full-file parsing and checksum validation are still pending.
+Full-file parsing and checksum validation are still pending. The catalog currently ends after block `19`; opaque padding and the remaining blocks are outside the default parse result.
+
+## Reverse serialization and domain lookups
+
+The planned writer will produce valid saves that preserve the persisted game state. It will retain opaque state such as SCM data and fields whose relevance is still unknown. Proven irrelevant data can be normalized, and derivable structures such as file padding can be regenerated. Byte-for-byte comparisons help verify round trips. Semantic equivalence is the requirement.
+
+The Save Engine will offer domain lookups for original IDs such as vehicles, weapons, and missions. The parser will continue to return those IDs. The catalog representation will be private to the engine, with a lookup function and public types for consumers. Associations between the schema and domains are still under design.
 
 ## Development
 
@@ -59,11 +67,11 @@ The schemas record some differences from the community documentation, such as th
 
 ## Roadmap
 
-- Finish modeling all 28 blocks.
+- Model blocks `20`–`27` and the opaque file tail, then validate full-file parsing.
 - Watcher mode: detect and record new saves automatically as they're written during gameplay.
 - Checksum validation on load.
 - Round-trip support (encode back to a valid `.b` file), enabling safe save editing.
-- Optional enrichment layer to resolve numeric IDs (vehicle models, weapons, etc.) to readable names, kept separate from the raw parsed data used for diffing.
+- Domain lookups for stored IDs, with the original IDs retained in parsed data.
 
 ## Acknowledgements
 

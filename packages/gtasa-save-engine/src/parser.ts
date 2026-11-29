@@ -3,6 +3,7 @@ import { saveMetadata, type GtaSave } from "./schemas/saveMetadata";
 import type { InferSave } from "./types/inferSave";
 import {
     FieldDef,
+    FlagsEncoding,
     SchemaDef,
     SaveMetadata,
     PrimitiveType,
@@ -132,7 +133,7 @@ function parseSchema(
 
         const value = parseField(scanner, field, baseOffset, schemas, mergedContext);
 
-        if (value !== null && field.type !== "align" && field.type !== "sizeGuard") {
+        if (value !== undefined) {
             result[field.key] = value;
         }
     }
@@ -146,13 +147,24 @@ function parseSchema(
     return result;
 }
 
+function parseFlags(scanner: Scanner, field: FlagsEncoding): ParsedFlags | null {
+    const rawValue = FLAG_READERS[field.size](scanner);
+    if (rawValue === field.sentinel) return null;
+
+    const result: ParsedFlags = {};
+    for (const [name, bit] of Object.entries(field.bits)) {
+        result[name] = (rawValue & (1 << bit)) !== 0;
+    }
+    return result;
+}
+
 function parseField(
     scanner: Scanner,
     field: FieldDef,
     baseOffset: number,
     schemas: SaveMetadata["schemas"],
     context: ParsedStruct,
-): ParsedValue | null {
+): ParsedValue | undefined {
     if (field.type in SIMPLE_READERS) {
         return SIMPLE_READERS[field.type as PrimitiveType | VectorType](scanner);
     }
@@ -160,7 +172,7 @@ function parseField(
     switch (field.type) {
         case "align":
             scanner.align(field.boundary);
-            return null;
+            return undefined;
 
         case "char":
             return scanner.readString(field.length);
@@ -178,18 +190,10 @@ function parseField(
                     `SizeGuard failed for '${field.key}'. Current offset: 0x${currentOffset.toString(16)}, expected: 0x${field.expected.toString(16)}.`,
                 );
 
-            return null;
+            return undefined;
 
         case "flags":
-            const rawValue = FLAG_READERS[field.size](scanner);
-
-            const flagsObj: ParsedFlags = {};
-
-            for (const [bitName, bitIndex] of Object.entries(field.bits)) {
-                flagsObj[bitName] = (rawValue & (1 << bitIndex)) !== 0;
-            }
-
-            return flagsObj;
+            return parseFlags(scanner, field);
 
         case "struct":
             const structSchema = schemas[field.schema];
@@ -243,18 +247,10 @@ function parseArrayItems(
             if (!schema) throw new Error(`Array schema '${field.content.schema}' was not found.`);
 
             items.push(parseSchema(scanner, schema, scanner.getOffset(), schemas, context));
+        } else if (field.content.contentMode === "flags") {
+            items.push(parseFlags(scanner, field.content));
         } else {
-            const value = parseField(
-                scanner,
-                { key: "", type: field.content.elementType },
-                scanner.getOffset(),
-                schemas,
-                context,
-            );
-
-            if (value === null) continue;
-
-            items.push(value);
+            items.push(SIMPLE_READERS[field.content.elementType](scanner));
         }
     }
 

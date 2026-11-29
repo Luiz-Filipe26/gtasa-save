@@ -18,6 +18,7 @@ export interface ParsedStruct {
 }
 
 export type ParsedValue =
+    | null
     | ParsedPrimitive
     | Vec2
     | Vec3

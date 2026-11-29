@@ -27,9 +27,14 @@ type InferRegisteredSchema<Name extends string, Schemas extends SchemaRegistry> 
             ? Name extends keyof Schemas ? InferSchema<Schemas[Name], Schemas> : never
         : never;
 
+type InferFlags<Encoding> = Encoding extends { bits: infer Bits }
+    ? { -readonly [Bit in keyof Bits]: boolean } | ("sentinel" extends keyof Encoding ? null : never)
+    : never;
+
 type InferArrayItem<Content extends ArrayContent, Schemas extends SchemaRegistry> =
     Content extends { contentMode: "schema"; schema: infer Name extends string }
         ? InferRegisteredSchema<Name, Schemas>
+        : Content extends { contentMode: "flags" } ? InferFlags<Content>
         : Content extends { elementType: infer Type extends keyof ScalarValue }
             ? ScalarValue[Type]
             : never;
@@ -43,7 +48,7 @@ type InferArray<Field extends ArrayField, Schemas extends SchemaRegistry> =
 
 type InferField<Field extends FieldDef, Schemas extends SchemaRegistry> =
     Field extends { type: keyof ScalarValue } ? ScalarValue[Field["type"]]
-        : Field extends { type: "flags"; bits: infer Bits } ? { -readonly [Bit in keyof Bits]: boolean }
+        : Field extends { type: "flags" } ? InferFlags<Field>
         : Field extends { type: "struct"; schema: infer Name extends string }
             ? InferRegisteredSchema<Name, Schemas>
         : Field extends ArrayField ? InferArray<Field, Schemas>

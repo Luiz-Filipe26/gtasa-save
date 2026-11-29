@@ -49,10 +49,14 @@ export interface CharField extends BaseField {
     length: number;
 }
 
-export interface FlagsField extends BaseField {
-    type: "flags";
+export interface FlagsEncoding {
     size: 1 | 2 | 4;
     bits: Record<string, number>;
+    sentinel?: number;
+}
+
+export interface FlagsField extends BaseField, FlagsEncoding {
+    type: "flags";
 }
 
 export interface SkipField extends BaseField {
@@ -72,6 +76,7 @@ export interface StructField extends BaseField {
 
 export type ArrayContent =
     | { contentMode: "schema"; schema: string }
+    | ({ contentMode: "flags" } & FlagsEncoding)
     | { contentMode: "primitive"; elementType: PrimitiveType | VectorType };
 
 export type ArraySize =

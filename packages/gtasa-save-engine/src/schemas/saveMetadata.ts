@@ -367,12 +367,7 @@ export const saveMetadata = {
                 { key: "coBjectPointer", type: "uint32" }, // 0x04 dword
                 { key: "ammoOrMaxAssetValue", type: "uint32" }, // 0x08 dword
                 { key: "timer", type: "uint32" }, // 0x0C dword
-                {
-                    key: "coordsPacked", // 0x10 int16[3]. Divide each component by 8 for world coordinates.
-                    type: "array",
-                    content: { contentMode: "primitive", elementType: "int16" },
-                    size: { sizeMode: "fixed", count: 3 },
-                },
+                { key: "coordsPacked", type: "packedVec3" }, // Divide components by 8 for world units.
                 { key: "assetRate", type: "uint16" }, // 0x16 word
                 { key: "modelId", type: "uint16" }, // 0x18 word
                 { key: "index", type: "uint16" }, // 0x1A word
@@ -498,12 +493,7 @@ export const saveMetadata = {
                     content: { contentMode: "primitive", elementType: "uint8" },
                     size: { sizeMode: "fixed", count: 2 },
                 },
-                {
-                    key: "coordsPacked", // 0x06 word[3] (x,y,z multiplied by 8)
-                    type: "array",
-                    content: { contentMode: "primitive", elementType: "int16" },
-                    size: { sizeMode: "fixed", count: 3 },
-                },
+                { key: "coordsPacked", type: "packedVec3" }, // Divide components by 8 for world units.
                 { key: "headingPacked", type: "uint8" }, // 0x0C byte (heading / 360 * 256)
                 { key: "alarmChance", type: "uint8" }, // 0x0D byte
                 { key: "lockedChance", type: "uint8" }, // 0x0E byte

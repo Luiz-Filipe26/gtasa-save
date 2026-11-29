@@ -33,13 +33,15 @@ Paths in this section are relative to `packages/gtasa-save-engine/src/`.
 | --- | --- |
 | `scanner.ts` | Cursor management and fundamental binary reads. |
 | `types/metadata.ts` | Grammar of the binary format DSL. |
-| `parser.ts` | Generic runtime interpretation of the grammar. |
+| `parser.ts` | Metadata-driven file validation and runtime interpretation of the grammar. |
 | `schemas/saveMetadata.ts` | Concrete GTA San Andreas block layouts and reusable schema definitions. |
 | `types/inferSave.ts` | Static interpretation of the grammar to derive output types. |
 | `types/saveGame.ts` | Shared value and structure types used by the engine. |
 | `main.ts` | Development CLI for reading and inspecting saves. |
 
 Follow established architectural patterns and keep each component within its responsibility. Keep game-specific layout knowledge in the metadata and binary operations in the scanner. Use the existing grammar to add blocks wherever it expresses the required layout. Avoid imperative per-block parsers and game-specific branches in the generic interpreter when a schema can express the behavior.
+
+The DSL separates the binary format description from parsing and serialization algorithms. Give schemas enough expressive power to document the layout directly. Design around concrete GTA San Andreas save requirements and defer general-purpose extensions until a demonstrated need arises.
 
 Extend the DSL for demonstrated format needs. Give each new construct clear semantics that fit the existing grammar. When the DSL changes, check that its declarations, runtime interpreter, static inference, and eventual serializer agree. Obtain explicit approval before adding any DSL construct or making a significant architectural decision, including when the need arises while implementing an approved change.
 
@@ -72,7 +74,9 @@ Preserve semantically opaque data such as SCM script state, and retain data of u
 
 Decode float values, including NaN and infinity. The serializer need not reproduce the original bit pattern of unchanged floats. Determine which numeric distinctions affect loading or game behavior before normalizing values.
 
-The classic PC tail is opaque padding after the 28 logical blocks and before the checksum. The serializer may regenerate it. Include the padding actually written in the checksum and exclude it from semantic comparisons. Tail patterns can provide evidence of a save's provenance.
+The classic PC tail is opaque padding after the 28 logical blocks and before the checksum. Declare file size and checksum in the catalog's file metadata. Block selections preserve these declarations. Keep the checksum word outside the interpreter's input and the tail outside the DSL and the parsed state.
+
+The planned serializer will fill the tail with zeros. Confirm compatibility through a complete load in the game. Include the emitted padding in the checksum and exclude it from semantic comparisons. Tail patterns can provide evidence of a save's provenance.
 
 Reuse the declarative metadata for serialization where applicable. Use byte-for-byte comparisons to locate changes and investigate their effects. Semantic equivalence and format validity determine whether a round trip succeeds.
 

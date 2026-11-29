@@ -33,7 +33,7 @@ function main() {
             : selectBlocks(values.blocks.split(",").map((id) => id.trim()), saveMetadata);
     const parsedSave = parse(uint8Array, metadata);
 
-    console.log("[Success] Initial structure parsed.");
+    console.log("[Success] Save file validated and requested blocks parsed.");
     console.log(JSON.stringify(parsedSave, null, 2));
 }
 

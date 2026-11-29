@@ -140,6 +140,8 @@ export type ScanBlockDef = { id: string; scanForNextBlock: true };
 export type BlockDef = ({ id: string } & SchemaDef) | ScanBlockDef;
 
 export interface SaveMetadata {
+    fileSize?: number;
+    byteSumChecksumAtEndType?: IntegerType;
     blockStartSignature: string;
     schemas: Record<string, SchemaDef>;
     blocks: readonly BlockDef[];

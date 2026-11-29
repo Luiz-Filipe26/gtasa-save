@@ -56,7 +56,34 @@ export function parse<const M extends SaveMetadata | undefined>(
 ): M extends SaveMetadata ? InferSave<M> : GtaSave;
 // The overloads describe how the interpreter fills this dynamic object from metadata.
 export function parse(rawData: Uint8Array, metadata: SaveMetadata = saveMetadata): ParsedStruct {
-    const scanner = new Scanner(rawData);
+    return parseBlocks(new Scanner(validateFile(rawData, metadata)), metadata);
+}
+
+function validateFile(rawData: Uint8Array, metadata: SaveMetadata): Uint8Array {
+    const { fileSize, byteSumChecksumAtEndType: checksumType } = metadata;
+    if (fileSize !== undefined && rawData.byteLength !== fileSize) {
+        throw new Error(`Invalid file size: expected ${fileSize} bytes, got ${rawData.byteLength}.`);
+    }
+    if (checksumType === undefined) return rawData;
+
+    const checksumOffset = rawData.byteLength - PRIMITIVE_SIZES[checksumType];
+    if (checksumOffset < 0) {
+        throw new Error(`File is too short for a trailing ${checksumType} checksum.`);
+    }
+    const stored = INTEGER_READERS[checksumType](new Scanner(rawData.subarray(checksumOffset)));
+    const body = rawData.subarray(0, checksumOffset);
+    let sum = 0;
+    for (const byte of body) sum += byte;
+    if (sum !== stored) {
+        throw new Error(
+            `File checksum mismatch at offset 0x${checksumOffset.toString(16)}: ` +
+            `stored 0x${stored.toString(16)}, calculated 0x${sum.toString(16)}.`,
+        );
+    }
+    return body;
+}
+
+function parseBlocks(scanner: Scanner, metadata: SaveMetadata): ParsedStruct {
     const jsonResult: ParsedStruct = {};
 
     const { blockStartSignature, blocks, schemas } = metadata;

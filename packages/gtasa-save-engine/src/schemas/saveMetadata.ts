@@ -2,6 +2,8 @@ import type { InferSave } from "../types/inferSave";
 import type { BlockDef, SaveMetadata, ScanBlockDef } from "../types/metadata";
 
 export const saveMetadata = {
+    fileSize: 0x31800,
+    byteSumChecksumAtEndType: "uint32",
     blockStartSignature: "BLOCK",
     schemas: {
         storedCarSchema: {
@@ -1677,10 +1679,8 @@ export const saveMetadata = {
 
 export type GtaSave = InferSave<typeof saveMetadata>;
 
-// Selection keeps the registry and the possible block definitions, but loses fixed positions.
-type SelectedMetadata<M extends SaveMetadata> = M extends SaveMetadata ? {
-    blockStartSignature: M["blockStartSignature"];
-    schemas: M["schemas"];
+// Selection preserves file metadata but loses the fixed positions of modeled blocks.
+type SelectedMetadata<M extends SaveMetadata> = M extends SaveMetadata ? Omit<M, "blocks"> & {
     blocks: readonly (M["blocks"][number] | ScanBlockDef)[];
 } : never;
 

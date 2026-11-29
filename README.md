@@ -22,6 +22,8 @@ This is a monorepo with two packages:
 
 In TypeScript, `parse(rawData)` infers the result from the default catalog. Passing a concrete catalog infers its modeled blocks, and a catalog returned by `selectBlocks` makes those blocks optional. A catalog typed only as `SaveMetadata` returns `ParsedStruct`. The inferred types describe the shape of a successful read. Offsets, lengths, and input validation remain runtime concerns.
 
+File validation follows the catalog. `fileSize` declares the exact byte length. `byteSumChecksumAtEndType` declares the integer type of a trailing checksum equal to the sum of all preceding bytes. The interpreter receives only the bytes before the checksum. The built-in classic PC catalog declares `fileSize: 0x31800` and a little-endian `uint32` checksum that covers the padding after block `27`. Both declarations are optional and survive `selectBlocks`. To interpret a fragment, use metadata with both properties omitted.
+
 The engine is a generic interpreter over a schema, not a hand-written parser per block. The schema (`saveMetadata`) declares, for each block, a list of fields with a type (`uint8`, `float32`, `vec3`, `struct`, `array`, `flags`, and so on), and the engine walks that declaration against the binary buffer.
 
 This means:
@@ -39,15 +41,15 @@ When inspecting selected blocks, the parser skips intervening payloads by scanni
 
 ## Status
 
-The default catalog reads all 28 blocks sequentially. Their boundaries were checked on 116 classic PC saves. Blocks `07` (phone info), `13` (ped generators), and `14` (audio script objects) have empty payloads in those saves and appear as empty objects. Block `15` models the fixed player-info record, `16` named statistics and homogeneous tables, `17` all 210 physical set-piece slots, `18` 26,316 streaming slots with named flags or `null` for the `0xff` sentinel, and `19` 32 records of named pedestrian relationship flags. Packed pickup and vehicle generator coordinates are objects with three signed 16-bit components. Divide each component by 8 to obtain world coordinates. Set Pieces use packed coordinate pairs and retain the stored values.
+The default catalog reads all 28 blocks sequentially. Their boundaries were checked on 117 classic PC saves. Blocks `07` (phone info), `13` (ped generators), and `14` (audio script objects) have empty payloads in those saves and appear as empty objects. Block `15` models the fixed player-info record, `16` named statistics and homogeneous tables, `17` all 210 physical set-piece slots, `18` 26,316 streaming slots with named flags or `null` for the `0xff` sentinel, and `19` 32 records of named pedestrian relationship flags. Packed pickup and vehicle generator coordinates are objects with three signed 16-bit components. Divide each component by 8 to obtain world coordinates. Set Pieces use packed coordinate pairs and retain the stored values.
 
 Block `20` returns raw `tagAlphas`. The game counts a tag as completed when its alpha exceeds 228. Block `21` returns `iplRequestFlags`, where array index `i` corresponds to pool slot `i + 1`. Slot `0` (`generic`) counts toward the stored capacity and has no flag in the save. Blocks `22`–`24` contain shopping state, gang wars, and unique stunt jumps.
 
-Block `25` preserves the entry-exit stack and the directed connections. The `int16(-1)` at the start of a record ends the connection array. The same value in a record's destination field means the entry is unlinked. Block `26` preserves radio histories and the radio's own snapshot of progress flags. Block `27` holds five user 3D marker slots. The default parse stops at the end of block `27`. Tail handling and checksum validation are pending.
+Block `25` preserves the entry-exit stack and the directed connections. The `int16(-1)` at the start of a record ends the connection array. The same value in a record's destination field means the entry is unlinked. Block `26` preserves radio histories and the radio's own snapshot of progress flags. Block `27` holds five user 3D marker slots. The default parse stops at the end of block `27`. The result contains the decoded blocks.
 
 ## Reverse serialization and domain lookups
 
-The planned writer will produce valid saves that preserve the persisted game state. It will retain opaque state such as SCM data and fields whose relevance is still unknown. Proven irrelevant data can be normalized, and derivable structures such as file padding can be regenerated. Byte-for-byte comparisons help verify round trips. Semantic equivalence is the requirement.
+The planned writer will produce valid saves that preserve the persisted game state. It will retain opaque state such as SCM data and fields whose relevance is still unknown. Proven irrelevant data can be normalized, and derivable structures such as file padding can be regenerated. Byte-for-byte comparisons help verify round trips. Semantic equivalence is the requirement. The planned writer will fill the tail with zeros and calculate the checksum over the emitted bytes. Compatibility still needs confirmation through a complete load in the game.
 
 The Save Engine will offer domain lookups for original IDs such as vehicles, weapons, and missions. The parser will continue to return those IDs. The catalog representation will be private to the engine, with a lookup function and public types for consumers. Associations between the schema and domains are still under design.
 
@@ -69,9 +71,7 @@ The schemas record some differences from the community documentation, such as th
 
 ## Roadmap
 
-- Handle the opaque file tail and validate full-file parsing.
 - Watcher mode: detect and record new saves automatically as they're written during gameplay.
-- Checksum validation on load.
 - Round-trip support (encode back to a valid `.b` file), enabling safe save editing.
 - Domain lookups for stored IDs, with the original IDs retained in parsed data.
 

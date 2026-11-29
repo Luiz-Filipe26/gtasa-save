@@ -114,12 +114,17 @@ export interface OffsetSchemaDef {
     fields: readonly OffsetFieldDef[];
 }
 
-export interface SequenceSchemaDef {
+interface SequenceFields {
     orderType: "sequence";
     fields: readonly FieldDef[];
 }
 
-export type SchemaDef = OffsetSchemaDef | SequenceSchemaDef;
+type SchemaSize =
+    | { sizePrefix?: never; sizeGuard?: number }
+    | { sizePrefix: { type: "uint32"; validate: boolean }; sizeGuard: number };
+
+export type SequenceSchemaDef = SequenceFields & SchemaSize;
+export type SchemaDef = (OffsetSchemaDef & SchemaSize) | SequenceSchemaDef;
 
 export type ScanBlockDef = { id: string; scanForNextBlock: true };
 

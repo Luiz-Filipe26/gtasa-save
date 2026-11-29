@@ -96,6 +96,17 @@ function parseSchema(
     schemas: SaveMetadata["schemas"],
     parentContext: ParsedStruct = {},
 ): ParsedStruct {
+    if (schema.sizePrefix) {
+        const prefixOffset = scanner.getOffset();
+        const size = scanner.readUint32();
+        if (schema.sizePrefix.validate && size !== schema.sizeGuard) {
+            throw new Error(
+                `Size prefix mismatch at offset 0x${prefixOffset.toString(16)}: read ${size}, expected ${schema.sizeGuard}.`,
+            );
+        }
+        baseOffset = scanner.getOffset();
+    }
+
     const result: ParsedStruct = {};
 
     const fieldsToProcess =
@@ -124,6 +135,12 @@ function parseSchema(
         if (value !== null && field.type !== "align" && field.type !== "sizeGuard") {
             result[field.key] = value;
         }
+    }
+
+    if (schema.sizeGuard !== undefined && scanner.getOffset() - baseOffset !== schema.sizeGuard) {
+        throw new Error(
+            `Schema size guard at offset 0x${baseOffset.toString(16)}: consumed ${scanner.getOffset() - baseOffset}, expected ${schema.sizeGuard}.`,
+        );
     }
 
     return result;

@@ -217,15 +217,21 @@ export const saveMetadata = {
                 },
             ],
         },
-        playerSchema: {
+        playerPedSchema: {
             orderType: "sequence",
             fields: [
                 { key: "handle", type: "uint32" },
                 { key: "modelId", type: "uint32" },
                 { key: "pedType", type: "uint32" },
-                { key: "sizeOfData1", type: "uint32" }, // Expected 0x18C
-
-                // --- Start of Data 1 (0x0010) ---
+                { key: "ped", type: "struct", schema: "pedStateSchema" },
+                { key: "player", type: "struct", schema: "playerStateSchema" },
+            ],
+        },
+        pedStateSchema: {
+            orderType: "sequence",
+            sizePrefix: { type: "uint32", validate: true },
+            sizeGuard: 0x18c,
+            fields: [
                 { key: "coords", type: "vec3" },
                 { key: "health", type: "float32" },
                 { key: "armor", type: "float32" },
@@ -243,13 +249,13 @@ export const saveMetadata = {
                 { key: "meleeStyle1", type: "uint8" },
                 { key: "meleeStyle2", type: "uint8" },
                 { key: "_align2", type: "skip", length: 2 },
-                // --- End of Data 1 (0x019C) ---
-
-                { key: "guardData1", type: "sizeGuard", expected: 0x19c },
-
-                { key: "sizeOfData2", type: "uint32" }, // Expected 0x84
-
-                // --- Start of Data 2 (0x01A0) ---
+            ],
+        },
+        playerStateSchema: {
+            orderType: "sequence",
+            sizePrefix: { type: "uint32", validate: false },
+            sizeGuard: 0x84,
+            fields: [
                 { key: "chaos", type: "uint32" },
                 { key: "wantedLevel", type: "uint8" },
                 { key: "_align3", type: "skip", length: 3 },
@@ -294,9 +300,6 @@ export const saveMetadata = {
                 { key: "bodyFat", type: "float32" }, // 0x0218
                 { key: "bodyMuscle", type: "float32" }, // 0x021C (Corrected from the Wiki, which stated 0x22C)
                 { key: "_align4", type: "skip", length: 4 }, // 0x0220
-                // --- End of Data 2 (0x0224) ---
-
-                { key: "guardData2", type: "sizeGuard", expected: 0x224 },
             ],
         },
         objectSchema: {
@@ -304,7 +307,14 @@ export const saveMetadata = {
             fields: [
                 { key: "handle", type: "uint32" },
                 { key: "modelId", type: "uint32" },
-                { key: "sizeOfData", type: "uint32" }, // Constant 48 (0x30)
+                { key: "state", type: "struct", schema: "objectStateSchema" },
+            ],
+        },
+        objectStateSchema: {
+            orderType: "sequence",
+            sizePrefix: { type: "uint32", validate: true },
+            sizeGuard: 0x30,
+            fields: [
                 { key: "coords", type: "vec3" },
                 {
                     key: "cxyzRight",
@@ -324,7 +334,6 @@ export const saveMetadata = {
                     content: { contentMode: "primitive", elementType: "uint8" },
                     size: { sizeMode: "fixed", count: 30 },
                 },
-                { key: "guardObjectSize", type: "sizeGuard", expected: 0x3c },
             ],
         },
         afterDeathStartSchema: {
@@ -524,6 +533,7 @@ export const saveMetadata = {
         {
             id: "block00-simpleVars",
             orderType: "offset",
+            sizeGuard: 0x138,
             fields: [
                 { offset: "0x0000", field: { key: "versionId", type: "uint32" } },
                 { offset: "0x0004", field: { key: "saveName", type: "char", length: 100 } },
@@ -593,14 +603,6 @@ export const saveMetadata = {
                 { offset: "0x0135", field: { key: "allTaxisHaveNitro", type: "bool8" } },
                 { offset: "0x0136", field: { key: "prostitutesPayYou", type: "bool8" } },
                 { offset: "0x0137", field: { key: "_align8", type: "skip", length: 1 } },
-                {
-                    offset: "0x0138",
-                    field: {
-                        key: "block0_sizeGuard",
-                        type: "sizeGuard",
-                        expected: 0x138,
-                    },
-                },
             ],
         },
         {
@@ -675,7 +677,7 @@ export const saveMetadata = {
                 {
                     key: "players",
                     type: "array",
-                    content: { contentMode: "schema", schema: "playerSchema" },
+                    content: { contentMode: "schema", schema: "playerPedSchema" },
                     size: { sizeMode: "dynamicRef", countRef: "numberOfPlayers" },
                 },
                 { key: "numberOfObjects", type: "uint32" },
@@ -809,17 +811,13 @@ export const saveMetadata = {
         {
             id: "block09-radarBlips",
             orderType: "sequence",
+            sizeGuard: 0x1b58,
             fields: [
                 {
                     key: "blips", // 0x0000
                     type: "array",
                     content: { contentMode: "schema", schema: "blipSchema" },
                     size: { sizeMode: "fixed", count: 175 },
-                },
-                {
-                    key: "block09_sizeGuard",
-                    type: "sizeGuard",
-                    expected: 0x1b58, // 175 * 0x28 = 0x1B58 bytes total
                 },
             ],
         },
@@ -861,17 +859,13 @@ export const saveMetadata = {
         {
             id: "block11-gangs",
             orderType: "sequence",
+            sizeGuard: 160,
             fields: [
                 {
                     key: "gangs",
                     type: "array",
                     content: { contentMode: "schema", schema: "gangInfoSchema" },
                     size: { sizeMode: "fixed", count: 10 },
-                },
-                {
-                    key: "block11_sizeGuard",
-                    type: "sizeGuard",
-                    expected: 160, // 10 gangs * 16 bytes = 160 bytes
                 },
             ],
         },

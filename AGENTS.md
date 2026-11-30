@@ -49,7 +49,8 @@ Extend the DSL for demonstrated format needs. Give each new construct clear sema
 
 `saveMetadata.ts` is the single source of truth for the decoded shape. Preserve literal information with `as const satisfies SaveMetadata` or an equivalent declaration. Derive game-specific types from the catalog, as in `type GtaSave = InferSave<typeof saveMetadata>`. Keep shared primitives and structures where they serve a distinct purpose.
 
-- `parse(rawData)` uses the default catalog's inferred type. Passing a concrete catalog derives its result. A catalog known only as `SaveMetadata` returns `ParsedStruct`.
+- `parse(rawData)` uses the default catalog and concise mode. Pass a concrete catalog as `parse(rawData, { metadata })` to derive its shape. A catalog known only as `SaveMetadata` returns `ParsedStruct`.
+- Use `{ mode: "verbose" }` to include disposable fields and bitfield members. Both modes use the same catalog, byte consumption, validations, and interpretation context. Infer the projected shape, including for nested schemas and arrays. A mode determined at runtime can yield either shape.
 - Block selection produces a typed partial result. Keep omitted blocks optional and distinguish a known empty block from a scan-only entry. Exact inference of selector combinations was deliberately declined and requires a new concrete requirement.
 - Keep overloads and assertions local and tied to the actual catalog passed to the interpreter. Never expose a caller-chosen result type through `parse<T>()`.
 - Prefer practical precision, such as ordinary arrays and optional properties. Avoid giant fixed-size tuples, speculative value-dependent types, and additional dependencies or code generation for output inference. Runtime checks remain responsible for offsets, bounds, cardinalities, integrity, and field semantics.
@@ -66,11 +67,17 @@ Choose clear English names for schemas and fields based on the evidence and the 
 
 Keep raw stored values when they support faithful writes. Document the conversion for packed values and derive gameplay views separately. For example, keep tag alpha as a byte and count a tag as completed when its alpha is greater than 228.
 
+Declare every bit of a `bitfields` word exactly once, including unknown bits and ranges. Use individual bits for booleans and inclusive ranges for unsigned integers. A declared sentinel takes precedence over the component values.
+
+Use `text` for fixed-capacity, NUL-terminated fields with an established encoding. Preserve the whole field in `invalidBytes` when termination or encoding fails. Use `opaque` for undecoded buffers, including the GXT save title until its codec is established.
+
 ## Serialization and Semantic Equivalence
 
 Reverse serialization must produce a valid save that preserves the persisted game state. Give known fields representations that reflect their semantics. Internal game structures provide evidence about the binary layout. Choose the engine model according to the data's meaning and the needs of its consumers.
 
 Preserve semantically opaque data such as SCM script state, and retain data of unknown relevance until evidence establishes that it can be discarded. Normalize or omit data shown to be irrelevant and reconstruct derivable structural data. Check whether conversions preserve meaningful distinctions, including text encoding, packed values, and the order of physical records.
+
+Mark a value `disposable` when discarding the original is supported by the game's behavior. This controls projection independently of the binary encoding. Determine how to regenerate each omitted value separately. Some values require a derived or canonical representation when written.
 
 Decode float values, including NaN and infinity. The serializer need not reproduce the original bit pattern of unchanged floats. Determine which numeric distinctions affect loading or game behavior before normalizing values.
 
@@ -86,7 +93,7 @@ Keep domain catalogs in the Save Engine. Start with a single TypeScript module s
 
 ## Verification and Testing
 
-When dependency installation is necessary, use `npm ci`. Use `npm run typecheck` for the engine's TypeScript check and `npm run dev -- /path/to/save.b` to inspect a save. When `packages/gtasa-save-engine/GTASAsf1.b` is available locally, use it as the initial real sample. `--blocks` supports targeted inspection. Private scripts and experiments under `packages/gtasa-save-engine/private.local/` can assist where available.
+When dependency installation is necessary, use `npm ci`. Use `npm run typecheck` for the engine's TypeScript check and `npm run dev -- /path/to/save.b` to inspect a save. When `packages/gtasa-save-engine/GTASAsf1.b` is available locally, use it as the initial real sample. Use `--blocks` for targeted inspection and `--verbose` to include disposable values. Private scripts and experiments under `packages/gtasa-save-engine/private.local/` can assist where available.
 
 Run the parser and examine its output when changing schemas. Verify the relevant block boundaries, actual byte consumption, offsets, sizes, alignment, physical and logical counts, value coherence, data preservation, and agreement with inferred types. Use multiple real saves where available. `BLOCK` scanning is a heuristic for investigating unknown or omitted layouts. For a known layout, verify the boundary through consumption according to the schema. Report what each check establishes and what remains unverified.
 

@@ -7,7 +7,7 @@ import { saveMetadata, selectBlocks } from "./schemas/saveMetadata";
 function main() {
     const { values, positionals } = parseArgs({
         allowPositionals: true,
-        options: { blocks: { type: "string" } },
+        options: { blocks: { type: "string" }, verbose: { type: "boolean" } },
     });
     if (positionals.length > 1) throw new Error("Expected at most one save path.");
     const savePath = positionals[0] === undefined
@@ -31,7 +31,7 @@ function main() {
         values.blocks === undefined
             ? saveMetadata
             : selectBlocks(values.blocks.split(",").map((id) => id.trim()), saveMetadata);
-    const parsedSave = parse(uint8Array, metadata);
+    const parsedSave = parse(uint8Array, { metadata, mode: values.verbose ? "verbose" : "concise" });
 
     console.log("[Success] Save file validated and requested blocks parsed.");
     console.log(JSON.stringify(parsedSave, null, 2));

@@ -20,20 +20,26 @@ This is a monorepo with two packages:
 
 ## How the parser works
 
-In TypeScript, `parse(rawData)` infers the result from the default catalog. Passing a concrete catalog infers its modeled blocks, and a catalog returned by `selectBlocks` makes those blocks optional. A catalog typed only as `SaveMetadata` returns `ParsedStruct`. The inferred types describe the shape of a successful read. Offsets, lengths, and input validation remain runtime concerns.
+In TypeScript, `parse(rawData)` returns the inferred `GtaSave` in concise mode. Use `parse(rawData, { mode: "verbose" })` to include disposable fields and obtain `VerboseGtaSave`. Both modes read and validate the same bytes. Disposable fields stay available to conditions and references during interpretation. Values of unknown relevance remain in both modes.
+
+Pass a concrete catalog with `parse(rawData, { metadata: customMetadata })` to infer its modeled blocks. A catalog returned by `selectBlocks` makes those blocks optional, and one typed only as `SaveMetadata` returns `ParsedStruct`. The inferred types describe the shape of a successful read. Offsets, lengths, and input validation remain runtime concerns.
 
 File validation follows the catalog. `fileSize` declares the exact byte length. `byteSumChecksumAtEndType` declares the integer type of a trailing checksum equal to the sum of all preceding bytes. The interpreter receives only the bytes before the checksum. The built-in classic PC catalog declares `fileSize: 0x31800` and a little-endian `uint32` checksum that covers the padding after block `27`. Both declarations are optional and survive `selectBlocks`. To interpret a fragment, use metadata with both properties omitted.
 
-The engine is a generic interpreter over a schema, not a hand-written parser per block. The schema (`saveMetadata`) declares, for each block, a list of fields with a type (`uint8`, `float32`, `vec3`, `struct`, `array`, `flags`, and so on), and the engine walks that declaration against the binary buffer.
+The interpreter walks the field declarations in `saveMetadata` against the binary buffer. The catalog describes each block using scalar values, vectors, nested structs, arrays, bitfields, and other declarative encodings.
 
 This means:
 
-- Adding support for a new block means writing a schema entry, not new parsing code.
+- Existing encodings can describe new blocks through schema entries alone.
 - Two layout styles from the source documentation are supported directly. Offset layouts use positions relative to the start of the block payload or nested structure. Sequential layouts advance the cursor as fields are read.
 - Array fields can use a fixed count, a count read before the array, a count or byte budget from an earlier field, or an integer terminator checked at the start of each element.
 - Conditional fields, bit flags, struct nesting, and non-trivial memory layouts (such as an array stored in a different order than its logical shape) are all expressible in the schema without special-casing the engine.
 
-A schema with `sizePrefix` declares whether the prefix is validated and uses `sizeGuard` for the body size. The body size excludes the prefix, and the parsed result omits the prefix. Flag encodings can reserve a sentinel value represented by `null`, including in arrays.
+A schema with `sizePrefix` declares whether the prefix is validated and uses `sizeGuard` for the body size. The body size excludes the prefix, and the parsed result omits the prefix.
+
+Bitfield declarations cover every bit in a stored word exactly once. A single `bit` produces a boolean and an inclusive `startBit`–`endBit` range produces an unsigned integer. An optional sentinel takes precedence and produces `null`, including for array elements.
+
+`text` reads a fixed-capacity NUL-terminated field with an explicit encoding. The result is a string for valid content or `{ invalidBytes: "…" }` with the full field in hexadecimal. `opaque` always returns hexadecimal bytes. The translated GXT save title remains opaque pending a verified codec.
 
 For a prefixed array, `adjustment` is added to the stored count to determine how many elements to read. A terminated array consumes its marker once and returns the preceding elements. These framing values are omitted from the result. A future writer will derive the stored count as the array length minus the adjustment and emit a terminator after the last element where required.
 
@@ -55,11 +61,12 @@ The Save Engine will offer domain lookups for original IDs such as vehicles, wea
 
 ## Development
 
-Install dependencies with `npm ci` on the platform where you run the project. From the repository root:
+When dependency installation is necessary, use `npm ci` on the platform where you run the project. Run these commands from the repository root.
 
 ```sh
 npm run dev -- /path/to/GTASAsf1.b
 npm run dev -- /path/to/GTASAsf1.b --blocks block03,block12
+npm run dev -- /path/to/GTASAsf1.b --verbose
 npm run typecheck
 ```
 

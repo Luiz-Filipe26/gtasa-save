@@ -51,10 +51,6 @@ export class Scanner {
         this.offset = absoluteOffset;
     }
 
-    public skip(bytes: number): void {
-        this.seek(this.offset + bytes);
-    }
-
     public readUint8(): number {
         this.ensure(1);
         const value = this.view.getUint8(this.offset);

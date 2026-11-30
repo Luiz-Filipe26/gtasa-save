@@ -13,18 +13,18 @@ export const saveMetadata = {
                 { key: "handlingFlags", type: "uint32" },
                 {
                     key: "carFlags",
-                    type: "flags",
+                    type: "bitfields",
                     size: 1,
-                    bits: {
-                        bulletproof: 0,
-                        fireproof: 1,
-                        explosionProof: 2,
-                        collisionProof: 3,
-                        meleeProof: 4,
-                        bassBoost: 5,
-                        hydraulics: 6,
-                        nitrousFlag: 7,
-                    },
+                    bits: [
+                        { key: "bulletproof", bit: 0 },
+                        { key: "fireproof", bit: 1 },
+                        { key: "explosionProof", bit: 2 },
+                        { key: "collisionProof", bit: 3 },
+                        { key: "meleeProof", bit: 4 },
+                        { key: "bassBoost", bit: 5 },
+                        { key: "hydraulics", bit: 6 },
+                        { key: "nitrousFlag", bit: 7 },
+                    ],
                 },
                 { key: "unknown1", type: "uint8" },
                 { key: "modelId", type: "uint16" },
@@ -56,7 +56,7 @@ export const saveMetadata = {
                     content: { contentMode: "primitive", elementType: "uint8" },
                     size: { sizeMode: "fixed", count: 3 },
                 },
-                { key: "_align1", type: "skip", length: 1 },
+                { key: "_align1", type: "opaque", length: 1 },
             ],
         },
         saveGarageSchema: {
@@ -65,21 +65,22 @@ export const saveMetadata = {
                 { key: "garageType", type: "uint8" },
                 {
                     key: "doorFlags",
-                    type: "flags",
+                    type: "bitfields",
                     size: 2,
-                    bits: {
-                        isDoorOpen: 0,
-                        usedModShop: 8,
-                        inactiveDoor: 9,
-                        usedPayNSpray: 10,
-                        smallDoor: 11,
-                        upAndInDoor: 12,
-                        cameraFollowsPlayer: 13,
-                        isDoorClosed: 14,
-                        girlfriendPnS: 15,
-                    },
+                    bits: [
+                        { key: "isDoorOpen", bit: 0 },
+                        { key: "unknownBits1To7", startBit: 1, endBit: 7 },
+                        { key: "usedModShop", bit: 8 },
+                        { key: "inactiveDoor", bit: 9 },
+                        { key: "usedPayNSpray", bit: 10 },
+                        { key: "smallDoor", bit: 11 },
+                        { key: "upAndInDoor", bit: 12 },
+                        { key: "cameraFollowsPlayer", bit: 13 },
+                        { key: "isDoorClosed", bit: 14 },
+                        { key: "girlfriendPnS", bit: 15 },
+                    ],
                 },
-                { key: "_align1", type: "skip", length: 1 },
+                { key: "_align1", type: "opaque", length: 1 },
                 { key: "llX", type: "float32" },
                 { key: "llY", type: "float32" },
                 { key: "zFloor", type: "float32" },
@@ -94,9 +95,9 @@ export const saveMetadata = {
                 { key: "maxY", type: "float32" },
                 { key: "doorState", type: "float32" },
                 { key: "doorTimer", type: "uint32" },
-                { key: "garageName", type: "char", length: 8 },
+                { key: "garageName", type: "text", length: 8, encoding: "ascii" },
                 { key: "originalType", type: "uint16" },
-                { key: "_align2", type: "skip", length: 2 },
+                { key: "_align2", type: "opaque", length: 2 },
             ],
         },
         externalScriptTriggerSchema: {
@@ -139,9 +140,7 @@ export const saveMetadata = {
             orderType: "sequence",
             fields: [
                 { key: "modelId", type: "uint32" },
-                { key: "scriptHandle", type: "char", length: 8 },
-                { key: "unknown1", type: "uint32" },
-                { key: "unknown2", type: "uint32" },
+                { key: "scriptHandle", type: "text", length: 16, encoding: "ascii" },
             ],
         },
         threadSchema: {
@@ -152,7 +151,7 @@ export const saveMetadata = {
                 // --- Thread Memory Dump Starts Here (0x02 to 0xE1) ---
                 { key: "nextPointer", type: "uint32" },
                 { key: "previousPointer", type: "uint32" },
-                { key: "threadName", type: "char", length: 8 },
+                { key: "threadName", type: "text", length: 8, encoding: "ascii" },
                 { key: "absoluteBaseAddress", type: "uint32" },
                 { key: "absoluteIP", type: "uint32" },
                 {
@@ -162,7 +161,7 @@ export const saveMetadata = {
                     size: { sizeMode: "fixed", count: 8 },
                 },
                 { key: "stackPointer", type: "uint16" },
-                { key: "_align1", type: "skip", length: 2 },
+                { key: "_align1", type: "opaque", length: 2 },
                 {
                     key: "localVariables",
                     type: "array",
@@ -181,16 +180,16 @@ export const saveMetadata = {
                 { key: "isExternal", type: "bool8" },
                 { key: "overridesTextBox", type: "bool8" },
                 { key: "externalScriptAttachType", type: "uint8" },
-                { key: "_align2", type: "skip", length: 2 },
+                { key: "_align2", type: "opaque", length: 2 },
                 { key: "wakeupTime", type: "uint32" },
                 { key: "ifCheckResult", type: "uint16" },
                 { key: "notFlag", type: "bool8" },
                 { key: "isWastedBustedCheckActive", type: "bool8" },
                 { key: "isWastedBusted", type: "bool8" },
-                { key: "_align3", type: "skip", length: 3 },
+                { key: "_align3", type: "opaque", length: 3 },
                 { key: "skipScenePos", type: "uint32" },
                 { key: "isMission", type: "bool8" },
-                { key: "_align4", type: "skip", length: 3 },
+                { key: "_align4", type: "opaque", length: 3 },
                 // --- Thread Memory Dump Ends Here ---
 
                 // --- Relative Addresses Starts Here (0xE2) ---
@@ -246,11 +245,11 @@ export const saveMetadata = {
                 { key: "pedReference", type: "uint8" },
                 { key: "currentWeaponSlot", type: "uint8" },
                 { key: "unknown1", type: "uint8" },
-                { key: "_align1", type: "skip", length: 1 },
+                { key: "_align1", type: "opaque", length: 1 },
                 { key: "enexRelated", type: "uint32" },
                 { key: "meleeStyle1", type: "uint8" },
                 { key: "meleeStyle2", type: "uint8" },
-                { key: "_align2", type: "skip", length: 2 },
+                { key: "_align2", type: "opaque", length: 2 },
             ],
         },
         playerStateSchema: {
@@ -260,7 +259,7 @@ export const saveMetadata = {
             fields: [
                 { key: "chaos", type: "uint32" },
                 { key: "wantedLevel", type: "uint8" },
-                { key: "_align3", type: "skip", length: 3 },
+                { key: "_align3", type: "opaque", length: 3 },
 
                 // Model CRC32 values
                 { key: "torsoModel", type: "uint32" },
@@ -301,7 +300,7 @@ export const saveMetadata = {
                 // Corrected physical attributes
                 { key: "bodyFat", type: "float32" }, // 0x0218
                 { key: "bodyMuscle", type: "float32" }, // 0x021C (Corrected from the Wiki, which stated 0x22C)
-                { key: "_align4", type: "skip", length: 4 }, // 0x0220
+                { key: "_align4", type: "opaque", length: 4 }, // 0x0220
             ],
         },
         objectSchema: {
@@ -376,18 +375,19 @@ export const saveMetadata = {
                 { key: "pickupType", type: "uint8" }, // 0x1C byte
                 {
                     key: "flags", // 0x1D byte
-                    type: "flags",
+                    type: "bitfields",
                     size: 1,
-                    bits: {
-                        usedPickup: 0,
-                        droppedJetpack: 1,
-                        switchedWeapon: 2,
-                        collectedPickup: 3,
-                        canBuyProperty: 4,
-                        cannotBuyProperty: 5,
-                    },
+                    bits: [
+                        { key: "usedPickup", bit: 0 },
+                        { key: "droppedJetpack", bit: 1 },
+                        { key: "switchedWeapon", bit: 2 },
+                        { key: "collectedPickup", bit: 3 },
+                        { key: "canBuyProperty", bit: 4 },
+                        { key: "cannotBuyProperty", bit: 5 },
+                        { key: "unknownBits6To7", startBit: 6, endBit: 7 },
+                    ],
                 },
-                { key: "_align1", type: "skip", length: 2 }, // 0x1E byte[2] (Struct align of 0x20 bytes)
+                { key: "_align1", type: "opaque", length: 2 }, // 0x1E byte[2] (Struct align of 0x20 bytes)
             ],
         },
         // --- Start: Block 08 Schemas ---
@@ -408,10 +408,10 @@ export const saveMetadata = {
                 { key: "entityHandle", type: "uint32" }, // 0x04 dword (handle of attached entity)
                 { key: "position", type: "vec3" }, // 0x08 float[3]
                 { key: "index", type: "uint16" }, // 0x14 word
-                { key: "_align1", type: "skip", length: 2 }, // 0x16 byte[2] (Align)
+                { key: "_align1", type: "opaque", length: 2 }, // 0x16 byte[2] (Align)
                 { key: "debugSphereOffset", type: "float32" }, // 0x18 float (unused, always 1.0)
                 { key: "iconSize", type: "uint16" }, // 0x1C word
-                { key: "_align2", type: "skip", length: 2 }, // 0x1E byte[2] (Align)
+                { key: "_align2", type: "opaque", length: 2 }, // 0x1E byte[2] (Align)
                 { key: "enexMarker", type: "uint32" }, // 0x20 dword (unknown/enex marker)
                 { key: "iconId", type: "uint8" }, // 0x24 byte
                 {
@@ -420,7 +420,7 @@ export const saveMetadata = {
                     content: { contentMode: "primitive", elementType: "uint8" },
                     size: { sizeMode: "fixed", count: 2 },
                 },
-                { key: "_align3", type: "skip", length: 1 }, // 0x27 byte (Align)
+                { key: "_align3", type: "opaque", length: 1 }, // 0x27 byte (Align)
             ],
         },
         // --- End: Block 09 Schemas ---
@@ -428,8 +428,8 @@ export const saveMetadata = {
         zoneInfoSchema: {
             orderType: "sequence",
             fields: [
-                { key: "zoneName", type: "char", length: 8 }, // 0x00 char[8]
-                { key: "zoneGxtKey", type: "char", length: 8 }, // 0x08 char[8]
+                { key: "zoneName", type: "text", length: 8, encoding: "ascii" }, // 0x00 char[8]
+                { key: "zoneGxtKey", type: "text", length: 8, encoding: "ascii" }, // 0x08 char[8]
                 {
                     key: "coordsMin", // 0x10 word[3] (Bounding box min x,y,z rounded to short ints)
                     type: "array",
@@ -468,7 +468,7 @@ export const saveMetadata = {
                 // NOTE: Raw structure size is 17 bytes (0x11).
                 // If your parser shifts on the next arrays, the C++ compiler might have
                 // padded this struct to a 4-byte boundary (20 bytes). If so, uncomment below:
-                // { key: "_align1", type: "skip", length: 3 }
+                // { key: "_align1", type: "opaque", length: 3 }
             ],
         },
         // --- End: Block 10 Schemas ---
@@ -502,21 +502,20 @@ export const saveMetadata = {
                 { key: "flags", type: "uint8" }, // 0x0F byte (bit 2=force spawn, bit 8=player owned)
                 { key: "unknownSetting", type: "uint16" }, // 0x10 word (IPL field 11)
                 { key: "monetaryValue", type: "uint16" }, // 0x12 word
-                { key: "_align1", type: "skip", length: 2 }, // 0x14 bytes[2] (Align)
+                { key: "_align1", type: "opaque", length: 2 }, // 0x14 bytes[2] (Align)
                 { key: "timer", type: "uint32" }, // 0x16 dword
                 { key: "unknownActivity", type: "uint16" }, // 0x1A word
                 { key: "carsToGenerate", type: "uint16" }, // 0x1C word
                 { key: "iplStream", type: "uint8" }, // 0x1E byte
                 { key: "allocationFlag", type: "uint8" }, // 0x1F byte
-                { key: "_align2", type: "skip", length: 2 }, // 0x20 byte[2] (Align)
+                { key: "_align2", type: "opaque", length: 2 }, // 0x20 byte[2] (Align)
             ],
         },
         numplateSchema: {
             orderType: "sequence",
             fields: [
                 { key: "carGenHandle", type: "uint32" }, // 0x00 dword
-                { key: "plateText", type: "char", length: 8 }, // 0x04 char[8]
-                { key: "_align", type: "skip", length: 4 }, // 0x0C byte[4] (Align)
+                { key: "plateText", type: "text", length: 12, encoding: "ascii" },
             ],
         },
         // --- End: Block 12 Schemas ---
@@ -534,7 +533,7 @@ export const saveMetadata = {
                 { key: "targetCoord1Packed", type: "packedVec2" },
                 { key: "targetCoord2Packed", type: "packedVec2" },
                 { key: "type", type: "uint8" },
-                { key: "_align1", type: "skip", length: 3 },
+                { key: "_align1", type: "opaque", length: 3 },
             ],
         },
         // --- End: Block 17 Schemas ---
@@ -544,42 +543,42 @@ export const saveMetadata = {
             fields: [
                 {
                     key: "flags",
-                    type: "flags",
+                    type: "bitfields",
                     size: 4,
-                    bits: {
-                        player1: 0,
-                        player2: 1,
-                        networkPlayer: 2,
-                        unusedPlayer: 3,
-                        civilianMale: 4,
-                        civilianFemale: 5,
-                        police: 6,
-                        gang1: 7,
-                        gang2: 8,
-                        gang3: 9,
-                        gang4: 10,
-                        gang5: 11,
-                        gang6: 12,
-                        gang7: 13,
-                        gang8: 14,
-                        gang9: 15,
-                        gang10: 16,
-                        dealer: 17,
-                        medic: 18,
-                        firefighter: 19,
-                        criminal: 20,
-                        homeless: 21,
-                        prostitute: 22,
-                        special: 23,
-                        mission1: 24,
-                        mission2: 25,
-                        mission3: 26,
-                        mission4: 27,
-                        mission5: 28,
-                        mission6: 29,
-                        mission7: 30,
-                        mission8: 31,
-                    },
+                    bits: [
+                        { key: "player1", bit: 0 },
+                        { key: "player2", bit: 1 },
+                        { key: "networkPlayer", bit: 2 },
+                        { key: "unusedPlayer", bit: 3 },
+                        { key: "civilianMale", bit: 4 },
+                        { key: "civilianFemale", bit: 5 },
+                        { key: "police", bit: 6 },
+                        { key: "gang1", bit: 7 },
+                        { key: "gang2", bit: 8 },
+                        { key: "gang3", bit: 9 },
+                        { key: "gang4", bit: 10 },
+                        { key: "gang5", bit: 11 },
+                        { key: "gang6", bit: 12 },
+                        { key: "gang7", bit: 13 },
+                        { key: "gang8", bit: 14 },
+                        { key: "gang9", bit: 15 },
+                        { key: "gang10", bit: 16 },
+                        { key: "dealer", bit: 17 },
+                        { key: "medic", bit: 18 },
+                        { key: "firefighter", bit: 19 },
+                        { key: "criminal", bit: 20 },
+                        { key: "homeless", bit: 21 },
+                        { key: "prostitute", bit: 22 },
+                        { key: "special", bit: 23 },
+                        { key: "mission1", bit: 24 },
+                        { key: "mission2", bit: 25 },
+                        { key: "mission3", bit: 26 },
+                        { key: "mission4", bit: 27 },
+                        { key: "mission5", bit: 28 },
+                        { key: "mission6", bit: 29 },
+                        { key: "mission7", bit: 30 },
+                        { key: "mission8", bit: 31 },
+                    ],
                 },
             ],
         },
@@ -622,7 +621,7 @@ export const saveMetadata = {
                 { key: "reward", type: "int32" },
                 { key: "completed", type: "bool8" },
                 { key: "discovered", type: "bool8" },
-                { key: "_align", type: "skip", length: 2 },
+                { key: "_align", type: "opaque", length: 2 },
             ],
         },
         entryExitConnectionSchema: {
@@ -632,33 +631,26 @@ export const saveMetadata = {
                 { key: "sourceIndex", type: "int16" },
                 {
                     key: "flags",
-                    type: "flags",
+                    type: "bitfields",
                     size: 2,
-                    bits: {
-                        // The IPL loader copies bit 0, but its effect on interiors is unknown.
-                        unknownInterior: 0,
-                        skipDoorTask: 1,
-                        createLinkedPair: 2,
-                        // Sources disagree which reward bit is propagated to the linked entrance.
-                        rewardInterior: 3,
-                        usedRewardEntrance: 4,
-                        // The transition checks cars and bikes. Aircraft use remains unverified.
-                        allowCarsAndAircraft: 5,
-                        allowBikesAndMotorcycles: 6,
-                        // IPL documentation suggests this meaning. The reconstructed foot check tests bit 11.
-                        disableOnFoot: 7,
-                        // The commented transition reconstruction uses this bit to warp the NPC group.
-                        acceptNpcGroup: 8,
-                        // Bit 9 also skips the door task. Its link to dates or fading is unverified.
-                        unknownTransitionFlag9: 9,
-                        // The reconstructed constructor can randomize burglary hours. Verify in the original.
-                        burglaryTimingFlag: 10,
-                        disableExit: 11,
-                        burglaryAccess: 12,
-                        enteredWithoutExit: 13,
-                        accessEnabled: 14,
-                        deleteEntryExit: 15,
-                    },
+                    bits: [
+                        { key: "unknownInterior", bit: 0 },
+                        { key: "skipDoorTask", bit: 1 },
+                        { key: "createLinkedPair", bit: 2 },
+                        { key: "rewardInterior", bit: 3 },
+                        { key: "usedRewardEntrance", bit: 4 },
+                        { key: "allowCarsAndAircraft", bit: 5 },
+                        { key: "allowBikesAndMotorcycles", bit: 6 },
+                        { key: "disableOnFoot", bit: 7 },
+                        { key: "acceptNpcGroup", bit: 8 },
+                        { key: "unknownTransitionFlag9", bit: 9 },
+                        { key: "burglaryTimingFlag", bit: 10 },
+                        { key: "disableExit", bit: 11 },
+                        { key: "burglaryAccess", bit: 12 },
+                        { key: "enteredWithoutExit", bit: 13 },
+                        { key: "accessEnabled", bit: 14 },
+                        { key: "deleteEntryExit", bit: 15 },
+                    ],
                 },
                 // A destination of -1 is an unlinked entry. Only a source of -1 ends the array.
                 { key: "destinationIndex", type: "int16" },
@@ -730,7 +722,7 @@ export const saveMetadata = {
             sizeGuard: 0x1c,
             fields: [
                 { key: "inUse", type: "bool8" },
-                { key: "_align", type: "skip", length: 3 },
+                { key: "_align", type: "opaque", length: 3 },
                 { key: "coords", type: "vec3" },
                 // Rendering uses the low byte of each stored 32-bit channel.
                 { key: "red", type: "uint32" },
@@ -746,9 +738,9 @@ export const saveMetadata = {
             sizeGuard: 0x138,
             fields: [
                 { offset: "0x0000", field: { key: "versionId", type: "uint32" } },
-                { offset: "0x0004", field: { key: "saveName", type: "char", length: 100 } },
+                { offset: "0x0004", field: { key: "saveNameGxt", type: "opaque", length: 100 } },
                 { offset: "0x0068", field: { key: "currentMissionPack", type: "uint8" } },
-                { offset: "0x0069", field: { key: "_align1", type: "skip", length: 3 } },
+                { offset: "0x0069", field: { key: "_align1", type: "opaque", length: 3 } },
                 { offset: "0x006C", field: { key: "currentTown", type: "uint32" } },
                 { offset: "0x0070", field: { key: "cameraCoords", type: "vec3" } },
                 { offset: "0x007C", field: { key: "minuteLength", type: "uint32" } },
@@ -765,7 +757,7 @@ export const saveMetadata = {
                 { offset: "0x008D", field: { key: "timeCopyFlag", type: "bool8" } },
                 { offset: "0x008E", field: { key: "padMode", type: "uint16" } },
                 { offset: "0x0090", field: { key: "hasEverCheated", type: "bool8" } },
-                { offset: "0x0091", field: { key: "_align2", type: "skip", length: 3 } },
+                { offset: "0x0091", field: { key: "_align2", type: "opaque", length: 3 } },
                 { offset: "0x0094", field: { key: "globalTimer", type: "uint32" } },
                 { offset: "0x0098", field: { key: "gameSpeed", type: "float32" } },
                 { offset: "0x009C", field: { key: "frameDeltaTime", type: "float32" } },
@@ -781,24 +773,24 @@ export const saveMetadata = {
                 { offset: "0x00C0", field: { key: "onfootCameraView", type: "uint32" } },
                 { offset: "0x00C4", field: { key: "currentInterior", type: "uint32" } },
                 { offset: "0x00C8", field: { key: "invertLook", type: "bool8" } },
-                { offset: "0x00C9", field: { key: "_align3", type: "skip", length: 3 } },
+                { offset: "0x00C9", field: { key: "_align3", type: "opaque", length: 3 } },
                 { offset: "0x00CC", field: { key: "extraColorId", type: "uint32" } },
                 { offset: "0x00D0", field: { key: "extraColorToggle", type: "uint8" } },
-                { offset: "0x00D1", field: { key: "_align4", type: "skip", length: 3 } },
+                { offset: "0x00D1", field: { key: "_align4", type: "opaque", length: 3 } },
                 { offset: "0x00D4", field: { key: "extraColorInterpolation", type: "float32" } },
                 { offset: "0x00D8", field: { key: "extraColorWeatherId", type: "uint32" } },
                 { offset: "0x00DC", field: { key: "currentWaterConfig", type: "uint32" } },
                 { offset: "0x00E0", field: { key: "riotModeFlag", type: "bool8" } },
                 { offset: "0x00E1", field: { key: "riotUnknownFlag", type: "bool8" } },
-                { offset: "0x00E2", field: { key: "_align5", type: "skip", length: 2 } },
+                { offset: "0x00E2", field: { key: "_align5", type: "opaque", length: 2 } },
                 { offset: "0x00E4", field: { key: "maxWantedLevel", type: "uint32" } },
                 { offset: "0x00E8", field: { key: "maxChaos", type: "uint32" } },
                 { offset: "0x00EC", field: { key: "isFrenchLanguage", type: "bool8" } },
                 { offset: "0x00ED", field: { key: "isGermanGame", type: "bool8" } },
                 { offset: "0x00EE", field: { key: "censorFlag", type: "bool8" } },
-                { offset: "0x00EF", field: { key: "_unknownGap6", type: "skip", length: 45 } },
+                { offset: "0x00EF", field: { key: "_unknownGap6", type: "opaque", length: 45 } },
                 { offset: "0x011C", field: { key: "cinematicCameraHelpLeft", type: "uint8" } },
-                { offset: "0x011D", field: { key: "_align6", type: "skip", length: 1 } },
+                { offset: "0x011D", field: { key: "_align6", type: "opaque", length: 1 } },
                 { offset: "0x011E", field: { key: "sysYear", type: "uint16" } },
                 { offset: "0x0120", field: { key: "sysMonth", type: "uint16" } },
                 { offset: "0x0122", field: { key: "sysDayOfWeek", type: "uint16" } },
@@ -807,12 +799,12 @@ export const saveMetadata = {
                 { offset: "0x0128", field: { key: "sysMinute", type: "uint16" } },
                 { offset: "0x012A", field: { key: "sysSecond", type: "uint16" } },
                 { offset: "0x012C", field: { key: "sysMilliseconds", type: "uint16" } },
-                { offset: "0x012E", field: { key: "_align7", type: "skip", length: 2 } },
+                { offset: "0x012E", field: { key: "_align7", type: "opaque", length: 2 } },
                 { offset: "0x0130", field: { key: "playerTargetMarkerHandle", type: "uint32" } },
                 { offset: "0x0134", field: { key: "vehicleStealingHelpShown", type: "bool8" } },
                 { offset: "0x0135", field: { key: "allTaxisHaveNitro", type: "bool8" } },
                 { offset: "0x0136", field: { key: "prostitutesPayYou", type: "bool8" } },
-                { offset: "0x0137", field: { key: "_align8", type: "skip", length: 1 } },
+                { offset: "0x0137", field: { key: "_align8", type: "opaque", length: 1 } },
             ],
         },
         {
@@ -1121,11 +1113,11 @@ export const saveMetadata = {
                 { key: "money", type: "int32" },
                 { key: "carDensityForCurrentZone", type: "uint16" },
                 { key: "playerState", type: "uint8" },
-                { key: "_align1", type: "skip", length: 1 },
+                { key: "_align1", type: "opaque", length: 1 },
                 { key: "roadDensityAroundPlayer", type: "float32" },
                 { key: "displayMoney", type: "int32" },
                 { key: "hoursSinceLastMeal", type: "uint8" },
-                { key: "_align2", type: "skip", length: 3 },
+                { key: "_align2", type: "opaque", length: 3 },
                 { key: "collectablesPickedUp", type: "uint32" },
                 { key: "totalCollectables", type: "uint32" },
                 { key: "doesNotGetTired", type: "bool8" },
@@ -1137,7 +1129,7 @@ export const saveMetadata = {
                 { key: "freeHealthCare", type: "bool8" },
                 { key: "canDoDriveBy", type: "bool8" },
                 { key: "bustedAudioStatus", type: "uint8" },
-                { key: "_align3", type: "skip", length: 1 },
+                { key: "_align3", type: "opaque", length: 1 },
                 { key: "lastBustMessageNumber", type: "uint16" },
             ],
         },
@@ -1459,7 +1451,7 @@ export const saveMetadata = {
                     content: { contentMode: "primitive", elementType: "int32" },
                     size: { sizeMode: "fixed", count: 32 },
                 },
-                { key: "lastMissionPassedKey", type: "char", length: 8 },
+                { key: "lastMissionPassedKey", type: "text", length: 8, encoding: "ascii" },
                 {
                     key: "radioStationListenTimes",
                     type: "array",
@@ -1505,18 +1497,19 @@ export const saveMetadata = {
                     key: "modelStreamingFlags",
                     type: "array",
                     content: {
-                        contentMode: "flags",
+                        contentMode: "bitfields",
                         size: 1,
                         sentinel: 0xff,
-                        bits: {
-                            unknownBit0: 0,
-                            gameRequired: 1,
-                            missionRequired: 2,
-                            keepInMemory: 3,
-                            priorityRequest: 4,
-                            loadingScene: 5,
-                            unknownBit7: 7,
-                        },
+                        bits: [
+                            { key: "unknownBit0", bit: 0 },
+                            { key: "gameRequired", bit: 1 },
+                            { key: "missionRequired", bit: 2 },
+                            { key: "keepInMemory", bit: 3 },
+                            { key: "priorityRequest", bit: 4 },
+                            { key: "loadingScene", bit: 5 },
+                            { key: "unknownBit6", bit: 6 },
+                            { key: "unknownBit7", bit: 7 },
+                        ],
                     },
                     size: { sizeMode: "fixed", count: 26316 },
                 },
@@ -1588,7 +1581,7 @@ export const saveMetadata = {
             sizeGuard: 0x58,
             fields: [
                 { key: "enabled", type: "bool8" },
-                { key: "_align1", type: "skip", length: 3 },
+                { key: "_align1", type: "opaque", length: 3 },
                 { key: "offensiveStage", type: "uint32" },
                 { key: "offensiveStageStartedAt", type: "uint32" },
                 { key: "zoneInfoIndex", type: "int32" },
@@ -1604,7 +1597,7 @@ export const saveMetadata = {
                 { key: "fightTimer", type: "uint32" },
                 { key: "attackRadarBlipHandle", type: "int32" },
                 { key: "playerNearby", type: "bool8" },
-                { key: "_align2", type: "skip", length: 3 },
+                { key: "_align2", type: "opaque", length: 3 },
                 { key: "territoryControlledFraction", type: "float32" },
                 { key: "difficulty", type: "float32" },
             ],
@@ -1678,6 +1671,7 @@ export const saveMetadata = {
 } as const satisfies SaveMetadata;
 
 export type GtaSave = InferSave<typeof saveMetadata>;
+export type VerboseGtaSave = InferSave<typeof saveMetadata, "verbose">;
 
 // Selection preserves file metadata but loses the fixed positions of modeled blocks.
 type SelectedMetadata<M extends SaveMetadata> = M extends SaveMetadata ? Omit<M, "blocks"> & {

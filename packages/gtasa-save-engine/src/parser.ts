@@ -3,7 +3,7 @@ import { saveMetadata, type GtaSave } from "./schemas/saveMetadata";
 import type { InferSave } from "./types/inferSave";
 import {
     FieldDef,
-    FlagsEncoding,
+    BitfieldsEncoding,
     SchemaDef,
     SaveMetadata,
     PrimitiveType,
@@ -13,7 +13,7 @@ import {
     IntegerType,
     PRIMITIVE_SIZES,
 } from "./types/metadata";
-import { ParsedFlags, ParsedStruct, ParsedValue, Vec2, Vec3 } from "./types/saveGame";
+import type { ParsedStruct, ParsedText, ParsedValue, ParseMode, Vec2, Vec3 } from "./types/saveGame";
 
 const INTEGER_READERS: Record<IntegerType, (s: Scanner) => number> = {
     uint8: (s) => s.readUint8(),
@@ -43,20 +43,86 @@ const SIMPLE_READERS: Record<PrimitiveType | VectorType, (s: Scanner) => ParsedV
     }),
 };
 
-const FLAG_READERS = {
-    1: (s: Scanner) => s.readUint8(),
-    2: (s: Scanner) => s.readUint16(),
-    4: (s: Scanner) => s.readUint32(),
+const BITFIELD_READERS = {
+    1: INTEGER_READERS.uint8,
+    2: INTEGER_READERS.uint16,
+    4: INTEGER_READERS.uint32,
 };
 
+const UTF8_DECODER = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+
+type Omissions = Map<ParsedStruct, Set<string>>;
+
+export interface ParseOptions {
+    metadata?: SaveMetadata;
+    mode?: ParseMode;
+}
+
+type ParseResult<Metadata, Mode> = InferSave<
+    Metadata extends SaveMetadata ? Metadata : typeof saveMetadata,
+    Mode extends ParseMode ? Mode : "concise"
+>;
+
 export function parse(rawData: Uint8Array): GtaSave;
-export function parse<const M extends SaveMetadata | undefined>(
+export function parse<const Options extends ParseOptions | undefined>(
     rawData: Uint8Array,
-    metadata: M,
-): M extends SaveMetadata ? InferSave<M> : GtaSave;
-// The overloads describe how the interpreter fills this dynamic object from metadata.
-export function parse(rawData: Uint8Array, metadata: SaveMetadata = saveMetadata): ParsedStruct {
-    return parseBlocks(new Scanner(validateFile(rawData, metadata)), metadata);
+    options: Options,
+): Options extends ParseOptions ? ParseResult<Options["metadata"], Options["mode"]> : GtaSave;
+// The overloads bind the projected result to the metadata and mode used here.
+export function parse(rawData: Uint8Array, options: ParseOptions = {}): ParsedStruct {
+    const { metadata = saveMetadata, mode = "concise" } = options;
+    const scanner = new Scanner(validateFile(rawData, metadata));
+    validateBitfields(metadata);
+    const omissions: Omissions | undefined = mode === "concise" ? new Map() : undefined;
+    const result = parseBlocks(scanner, metadata, omissions);
+
+    // Remove only fields that actually ran, after all parsing contexts are finished.
+    if (omissions) {
+        for (const [record, keys] of omissions) {
+            for (const key of keys) delete record[key];
+        }
+    }
+    return result;
+}
+
+function validateBitfields(metadata: SaveMetadata): void {
+    for (const schema of [...metadata.blocks, ...Object.values(metadata.schemas)]) {
+        if ("scanForNextBlock" in schema) continue;
+        for (const entry of schema.fields) {
+            const field = "field" in entry ? entry.field : entry;
+            if (field.type === "bitfields") validateBitfieldEncoding(field, field.key);
+            if (field.type === "array" && field.content.contentMode === "bitfields") {
+                validateBitfieldEncoding(field.content, field.key);
+            }
+        }
+    }
+}
+
+function validateBitfieldEncoding(encoding: BitfieldsEncoding, key: string): void {
+    if (encoding.size !== 1 && encoding.size !== 2 && encoding.size !== 4) {
+        throw new Error(`Invalid bitfield word size in '${key}'.`);
+    }
+    const width = encoding.size * 8;
+    const limit = 2 ** width;
+    const names = new Set<string>();
+    let occupied = 0;
+    for (const bit of encoding.bits) {
+        const start = "bit" in bit ? bit.bit : bit.startBit;
+        const end = "bit" in bit ? bit.bit : bit.endBit;
+        if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end >= width) {
+            throw new Error(`Invalid bit range in '${key}.${bit.key}'.`);
+        }
+        if (names.has(bit.key)) throw new Error(`Duplicate bitfield key '${key}.${bit.key}'.`);
+        names.add(bit.key);
+        const mask = (2 ** (end - start + 1) - 1) * 2 ** start;
+        if ((occupied & mask) !== 0) throw new Error(`Overlapping bits in '${key}.${bit.key}'.`);
+        occupied += mask;
+    }
+    if (occupied !== limit - 1) throw new Error(`Bitfields in '${key}' must cover all ${width} bits.`);
+    const { sentinel } = encoding;
+    if (sentinel !== undefined && (!Number.isInteger(sentinel) || sentinel < 0 || sentinel >= limit)) {
+        throw new Error(`Invalid bitfield sentinel in '${key}'.`);
+    }
 }
 
 function validateFile(rawData: Uint8Array, metadata: SaveMetadata): Uint8Array {
@@ -83,7 +149,11 @@ function validateFile(rawData: Uint8Array, metadata: SaveMetadata): Uint8Array {
     return body;
 }
 
-function parseBlocks(scanner: Scanner, metadata: SaveMetadata): ParsedStruct {
+function parseBlocks(
+    scanner: Scanner,
+    metadata: SaveMetadata,
+    omissions: Omissions | undefined,
+): ParsedStruct {
     const jsonResult: ParsedStruct = {};
 
     const { blockStartSignature, blocks, schemas } = metadata;
@@ -118,7 +188,7 @@ function parseBlocks(scanner: Scanner, metadata: SaveMetadata): ParsedStruct {
         }
 
         const blockBaseOffset = scanner.getOffset();
-        jsonResult[block.id] = parseSchema(scanner, block, blockBaseOffset, schemas);
+        jsonResult[block.id] = parseSchema(scanner, block, blockBaseOffset, schemas, omissions);
     }
 
     return jsonResult;
@@ -129,6 +199,7 @@ function parseSchema(
     schema: SchemaDef,
     baseOffset: number,
     schemas: SaveMetadata["schemas"],
+    omissions: Omissions | undefined,
     parentContext: ParsedStruct = {},
 ): ParsedStruct {
     if (schema.sizePrefix) {
@@ -143,6 +214,7 @@ function parseSchema(
     }
 
     const result: ParsedStruct = {};
+    let disposableKeys: Set<string> | undefined;
 
     const fieldsToProcess =
         schema.orderType === "offset"
@@ -165,10 +237,15 @@ function parseSchema(
 
         if (offset !== null) scanner.seek(baseOffset + offset);
 
-        const value = parseField(scanner, field, baseOffset, schemas, mergedContext);
+        const value = parseField(scanner, field, baseOffset, schemas, omissions, mergedContext);
 
         if (value !== undefined) {
             result[field.key] = value;
+            if (omissions && "disposable" in field && field.disposable) {
+                (disposableKeys ??= new Set()).add(field.key);
+            } else {
+                disposableKeys?.delete(field.key);
+            }
         }
     }
 
@@ -178,18 +255,51 @@ function parseSchema(
         );
     }
 
+    if (omissions && disposableKeys?.size) omissions.set(result, disposableKeys);
     return result;
 }
 
-function parseFlags(scanner: Scanner, field: FlagsEncoding): ParsedFlags | null {
-    const rawValue = FLAG_READERS[field.size](scanner);
-    if (rawValue === field.sentinel) return null;
+function parseBitfields(
+    scanner: Scanner,
+    encoding: BitfieldsEncoding,
+    omissions: Omissions | undefined,
+): ParsedStruct | null {
+    const raw = BITFIELD_READERS[encoding.size](scanner);
+    if (raw === encoding.sentinel) return null;
 
-    const result: ParsedFlags = {};
-    for (const [name, bit] of Object.entries(field.bits)) {
-        result[name] = (rawValue & (1 << bit)) !== 0;
+    // Arithmetic truncation keeps a full 32-bit range unsigned.
+    const result = Object.fromEntries(encoding.bits.map(bit => [
+        bit.key,
+        "bit" in bit
+            ? (raw & (1 << bit.bit)) !== 0
+            : (raw >>> bit.startBit) % 2 ** (bit.endBit - bit.startBit + 1),
+    ]));
+    if (omissions) {
+        const keys = encoding.bits.filter(bit => bit.disposable).map(bit => bit.key);
+        if (keys.length) omissions.set(result, new Set(keys));
     }
     return result;
+}
+
+function readHex(bytes: Uint8Array): string {
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function parseText(bytes: Uint8Array, encoding: "ascii" | "utf8"): ParsedText {
+    const end = bytes.indexOf(0);
+    if (end >= 0) {
+        const text = bytes.subarray(0, end);
+        if (encoding === "ascii") {
+            if (text.every(byte => byte < 0x80)) return UTF8_DECODER.decode(text);
+        } else {
+            try {
+                return UTF8_DECODER.decode(text);
+            } catch {
+                // Retain the entire field when its encoded prefix cannot be decoded.
+            }
+        }
+    }
+    return { invalidBytes: readHex(bytes) };
 }
 
 function parseField(
@@ -197,6 +307,7 @@ function parseField(
     field: FieldDef,
     baseOffset: number,
     schemas: SaveMetadata["schemas"],
+    omissions: Omissions | undefined,
     context: ParsedStruct,
 ): ParsedValue | undefined {
     if (field.type in SIMPLE_READERS) {
@@ -208,13 +319,11 @@ function parseField(
             scanner.align(field.boundary);
             return undefined;
 
-        case "char":
-            return scanner.readString(field.length);
+        case "text":
+            return parseText(scanner.readBytes(field.length), field.encoding);
 
-        case "skip":
-            return Array.from(scanner.readBytes(field.length))
-                .map((b) => b.toString(16).padStart(2, "0"))
-                .join("");
+        case "opaque":
+            return readHex(scanner.readBytes(field.length));
 
         case "sizeGuard":
             const currentOffset = scanner.getOffset() - baseOffset;
@@ -226,8 +335,8 @@ function parseField(
 
             return undefined;
 
-        case "flags":
-            return parseFlags(scanner, field);
+        case "bitfields":
+            return parseBitfields(scanner, field, omissions);
 
         case "struct":
             const structSchema = schemas[field.schema];
@@ -237,10 +346,10 @@ function parseField(
                     `Schema '${field.schema}' is not registered in the catalog.`,
                 );
 
-            return parseSchema(scanner, structSchema, scanner.getOffset(), schemas, context);
+            return parseSchema(scanner, structSchema, scanner.getOffset(), schemas, omissions, context);
 
         case "array":
-            return applyArrayLayout(field, parseArrayItems(scanner, field, schemas, context));
+            return applyArrayLayout(field, parseArrayItems(scanner, field, schemas, omissions, context));
 
         default:
             throw new Error(`Unsupported type: ${field.type}.`);
@@ -269,6 +378,7 @@ function parseArrayItems(
     scanner: Scanner,
     field: ArrayField,
     schemas: SaveMetadata["schemas"],
+    omissions: Omissions | undefined,
     context: ParsedStruct,
 ): ParsedValue[] {
     const items: ParsedValue[] = [];
@@ -278,7 +388,7 @@ function parseArrayItems(
     while (shouldContinue()) {
         const offset = scanner.getOffset();
         try {
-            items.push(parseArrayItem(scanner, field.content, schemas, context));
+            items.push(parseArrayItem(scanner, field.content, schemas, omissions, context));
         } catch (error) {
             if (!terminated) throw error;
             throw new Error(`Cannot read an item of array '${field.key}' at offset ${offset}.`, {
@@ -297,14 +407,15 @@ function parseArrayItem(
     scanner: Scanner,
     content: ArrayContent,
     schemas: SaveMetadata["schemas"],
+    omissions: Omissions | undefined,
     context: ParsedStruct,
 ): ParsedValue {
     if (content.contentMode === "schema") {
         const schema = schemas[content.schema];
         if (!schema) throw new Error(`Array schema '${content.schema}' was not found.`);
-        return parseSchema(scanner, schema, scanner.getOffset(), schemas, context);
+        return parseSchema(scanner, schema, scanner.getOffset(), schemas, omissions, context);
     }
-    if (content.contentMode === "flags") return parseFlags(scanner, content);
+    if (content.contentMode === "bitfields") return parseBitfields(scanner, content, omissions);
     return SIMPLE_READERS[content.elementType](scanner);
 }
 

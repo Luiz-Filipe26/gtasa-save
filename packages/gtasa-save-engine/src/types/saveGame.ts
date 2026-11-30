@@ -11,7 +11,9 @@ export interface Vec3 {
 
 export type ParsedPrimitive = number | boolean | string;
 
-export type ParsedFlags = Record<string, boolean>;
+export type ParsedText = string | { invalidBytes: string };
+
+export type ParseMode = "concise" | "verbose";
 
 export interface ParsedStruct {
     [key: string]: ParsedValue;
@@ -22,6 +24,6 @@ export type ParsedValue =
     | ParsedPrimitive
     | Vec2
     | Vec3
-    | ParsedFlags
+    | ParsedText
     | ParsedStruct
     | ParsedValue[];

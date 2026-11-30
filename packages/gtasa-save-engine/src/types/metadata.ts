@@ -34,36 +34,54 @@ export type PrimitiveType =
 
 export type VectorType = "vec2" | "vec3" | "packedVec2" | "packedVec3";
 
-export interface BaseField {
+interface BaseField {
     key: string;
     condition?: ConditionDef;
 }
 
-export interface PrimitiveField extends BaseField {
+interface ValueField extends BaseField {
+    disposable?: true;
+}
+
+export interface PrimitiveField extends ValueField {
     type: PrimitiveType;
 }
 
-export interface VectorField extends BaseField {
+export interface VectorField extends ValueField {
     type: VectorType;
 }
 
-export interface CharField extends BaseField {
-    type: "char";
+export interface TextField extends ValueField {
+    type: "text";
     length: number;
+    encoding: "ascii" | "utf8";
 }
 
-export interface FlagsEncoding {
+export interface BooleanBitDef {
+    key: string;
+    bit: number;
+    disposable?: true;
+}
+
+export interface IntegerBitsDef {
+    key: string;
+    startBit: number;
+    endBit: number;
+    disposable?: true;
+}
+
+export interface BitfieldsEncoding {
     size: 1 | 2 | 4;
-    bits: Record<string, number>;
+    bits: readonly (BooleanBitDef | IntegerBitsDef)[];
     sentinel?: number;
 }
 
-export interface FlagsField extends BaseField, FlagsEncoding {
-    type: "flags";
+export interface BitfieldsField extends ValueField, BitfieldsEncoding {
+    type: "bitfields";
 }
 
-export interface SkipField extends BaseField {
-    type: "skip";
+export interface OpaqueField extends ValueField {
+    type: "opaque";
     length: number;
 }
 
@@ -72,14 +90,14 @@ export interface SizeGuardField extends BaseField {
     expected: number;
 }
 
-export interface StructField extends BaseField {
+export interface StructField extends ValueField {
     type: "struct";
     schema: string;
 }
 
 export type ArrayContent =
     | { contentMode: "schema"; schema: string }
-    | ({ contentMode: "flags" } & FlagsEncoding)
+    | ({ contentMode: "bitfields" } & BitfieldsEncoding)
     | { contentMode: "primitive"; elementType: PrimitiveType | VectorType };
 
 export type ArraySize =
@@ -89,7 +107,7 @@ export type ArraySize =
     | { sizeMode: "byteSize"; byteSize: string }
     | { sizeMode: "dynamicRef"; countRef: string };
 
-export interface ArrayField extends BaseField {
+export interface ArrayField extends ValueField {
     type: "array";
     layout?: "column-major";
     dims?: readonly [number, number];
@@ -105,9 +123,9 @@ export interface AlignField extends BaseField {
 export type FieldDef =
     | PrimitiveField
     | VectorField
-    | CharField
-    | FlagsField
-    | SkipField
+    | TextField
+    | BitfieldsField
+    | OpaqueField
     | SizeGuardField
     | StructField
     | ArrayField

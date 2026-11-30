@@ -4,7 +4,7 @@ A schema-driven parser for GTA San Andreas save files (`.b`). The repository als
 
 ## Why
 
-A GTA SA save file is a raw memory dump. It is not compressed or encoded, but it is also not meant to be human-readable: there is no schema, no field names, only a sequence of fixed and variable-length binary blocks. Community documentation for the format exists (notably the GTA WikiMods), but it is reference material for manual hex editing, not something a program can consume directly.
+A GTA SA save stores a sequence of fixed and variable-length binary blocks, followed by padding and a checksum. Some blocks contain copies of in-memory structures, and others serialize selected fields. The format carries no field names or embedded schema. Community documentation such as the GTAMods Wiki provides a starting point for interpreting the bytes.
 
 This project turns that raw format into structured, typed data (JSON), which makes two things possible:
 
@@ -35,7 +35,7 @@ This means:
 - Array fields can use a fixed count, a count read before the array, a count or byte budget from an earlier field, or an integer terminator checked at the start of each element.
 - Conditional fields, bit flags, struct nesting, and non-trivial memory layouts (such as an array stored in a different order than its logical shape) are all expressible in the schema without special-casing the engine.
 
-A schema with `sizePrefix` declares whether the prefix is validated and uses `sizeGuard` for the body size. The body size excludes the prefix, and the parsed result omits the prefix.
+A schema with `sizePrefix` declares whether the prefix is validated and uses `sizeGuard` for the body size. The body size excludes the prefix, and the parsed result omits the prefix. The classic PC loader inspected for block `02` consumes the ped and object prefixes without comparing their values. The catalog follows that behavior and checks the size consumed by each body.
 
 Bitfield declarations cover every bit in a stored word exactly once. A single `bit` produces a boolean and an inclusive `startBit`–`endBit` range produces an unsigned integer. An optional sentinel takes precedence and produces `null`, including for array elements.
 
@@ -47,7 +47,9 @@ When inspecting selected blocks, the parser skips intervening payloads by scanni
 
 ## Status
 
-The default catalog reads all 28 blocks sequentially. Their boundaries were checked on 117 classic PC saves. Blocks `07` (phone info), `13` (ped generators), and `14` (audio script objects) have empty payloads in those saves and appear as empty objects. Block `15` models the fixed player-info record, `16` named statistics and homogeneous tables, `17` all 210 physical set-piece slots, `18` 26,316 streaming slots with named flags or `null` for the `0xff` sentinel, and `19` 32 records of named pedestrian relationship flags. Packed pickup and vehicle generator coordinates are objects with three signed 16-bit components. Divide each component by 8 to obtain world coordinates. Set Pieces use packed coordinate pairs and retain the stored values.
+The default catalog reads all 28 blocks sequentially. A corpus of 117 classic PC saves verified 3,276 block boundaries. Blocks `07` (phone info), `13` (ped generators), and `14` (audio script objects) have empty payloads in those saves and appear as empty objects. Block `15` models the fixed player-info record, `16` named statistics and homogeneous tables, `17` all 210 physical set-piece slots, and `19` 32 records of named pedestrian relationship flags. Block `18` returns `resourceStreamingFlags`, with 26,316 entries indexed by streaming ID. The table includes models, textures, scripts, and other resources. The `0xff` sentinel appears as `null`.
+
+Block `06` stores the remaining weapon-pickup tips in `weaponPickupHelpMessagesRemaining`. Packed pickup and vehicle generator coordinates are objects with three signed 16-bit components. Divide each component by 8 to obtain world coordinates. For vehicle generators, multiply `headingPacked` by `360 / 256` to obtain an angle in degrees. The inspected PC executable divides the packed Set Piece coordinates by 4.
 
 Block `20` returns raw `tagAlphas`. The game counts a tag as completed when its alpha exceeds 228. Block `21` returns `iplRequestFlags`, where array index `i` corresponds to pool slot `i + 1`. Slot `0` (`generic`) counts toward the stored capacity and has no flag in the save. Blocks `22`–`24` contain shopping state, gang wars, and unique stunt jumps.
 
@@ -74,7 +76,7 @@ The workspace command `npm run dev -w gtasa-save-engine` also works. With no pat
 
 ## Format corrections
 
-The schemas record some differences from the community documentation, such as the two 2D direction vectors in a garage record. The car generator block stores 15 special plate slots even when its count of occupied slots is lower.
+The schemas record differences from the community documentation, including two 2D direction vectors in each garage and three weapon IDs after the pedestrian group override and padding in each gang record. The car generator block stores 15 special plate slots even when its count of occupied slots is lower. Each slot contains a signed generator index and a 12-byte text buffer.
 
 ## Roadmap
 

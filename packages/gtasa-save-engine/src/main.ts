@@ -2,7 +2,25 @@ import fs from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "./parser";
-import { saveMetadata, selectBlocks } from "./schemas/saveMetadata";
+
+function filterOutput(save: Record<string, unknown>, selectors: string): Record<string, unknown> {
+    const ids = Object.keys(save);
+    const selected = new Set<string>();
+    for (const selector of selectors.split(",").map(id => id.trim())) {
+        if (selector.length === 0) throw new Error("Expected a block ID or prefix in --blocks.");
+        if (Object.hasOwn(save, selector)) {
+            selected.add(selector);
+            continue;
+        }
+        const matches = ids.filter(id => id.startsWith(selector));
+        if (matches.length === 0) throw new Error(`Unknown block selector '${selector}'.`);
+        if (matches.length > 1) {
+            throw new Error(`Ambiguous block selector '${selector}': ${matches.join(", ")}.`);
+        }
+        selected.add(matches[0]);
+    }
+    return Object.fromEntries(Object.entries(save).filter(([id]) => selected.has(id)));
+}
 
 function main() {
     const { values, positionals } = parseArgs({
@@ -27,14 +45,11 @@ function main() {
         nodeBuffer.byteLength,
     );
 
-    const metadata =
-        values.blocks === undefined
-            ? saveMetadata
-            : selectBlocks(values.blocks.split(",").map((id) => id.trim()), saveMetadata);
-    const parsedSave = parse(uint8Array, { metadata, mode: values.verbose ? "verbose" : "concise" });
+    const parsedSave = parse(uint8Array, { mode: values.verbose ? "verbose" : "concise" });
+    const output = values.blocks === undefined ? parsedSave : filterOutput(parsedSave, values.blocks);
 
-    console.log("[Success] Save file validated and requested blocks parsed.");
-    console.log(JSON.stringify(parsedSave, null, 2));
+    console.log("[Success] Save file validated and parsed.");
+    console.log(JSON.stringify(output, null, 2));
 }
 
 main();

@@ -51,7 +51,7 @@ Extend the DSL for demonstrated format needs. Give each new construct clear sema
 
 - `parse(rawData)` uses the default catalog and concise mode. Pass a concrete catalog as `parse(rawData, { metadata })` to derive its shape. A catalog known only as `SaveMetadata` returns `ParsedStruct`.
 - Use `{ mode: "verbose" }` to include disposable fields and bitfield members. Both modes use the same catalog, byte consumption, validations, and interpretation context. Infer the projected shape, including for nested schemas and arrays. A mode determined at runtime can yield either shape.
-- Block selection produces a typed partial result. Keep omitted blocks optional and distinguish a known empty block from a scan-only entry. Exact inference of selector combinations was deliberately declined and requires a new concrete requirement.
+- Interpret every block in the supplied catalog. A known empty block produces an empty object. For widened catalogs, expose missing keys as `undefined` through `ParsedStruct`.
 - Keep overloads and assertions local and tied to the actual catalog passed to the interpreter. Never expose a caller-chosen result type through `parse<T>()`.
 - Prefer practical precision, such as ordinary arrays and optional properties. Avoid giant fixed-size tuples, speculative value-dependent types, and additional dependencies or code generation for output inference. Runtime checks remain responsible for offsets, bounds, cardinalities, integrity, and field semantics.
 
@@ -81,7 +81,7 @@ Mark a value `disposable` when discarding the original is supported by the game'
 
 Decode float values, including NaN and infinity. The serializer need not reproduce the original bit pattern of unchanged floats. Determine which numeric distinctions affect loading or game behavior before normalizing values.
 
-The classic PC tail is opaque padding after the 28 logical blocks and before the checksum. Declare file size and checksum in the catalog's file metadata. Block selections preserve these declarations. Keep the checksum word outside the interpreter's input and the tail outside the DSL and the parsed state.
+The classic PC tail is opaque padding after the 28 logical blocks and before the checksum. Declare file size and checksum in the catalog's file metadata. Keep the checksum word outside the interpreter's input and the tail outside the DSL and the parsed state.
 
 The planned serializer will fill the tail with zeros. Confirm compatibility through a complete load in the game. Include the emitted padding in the checksum and exclude it from semantic comparisons. Tail patterns can provide evidence of a save's provenance.
 
@@ -93,9 +93,9 @@ Keep domain catalogs in the Save Engine. Start with a single TypeScript module s
 
 ## Verification and Testing
 
-When dependency installation is necessary, use `npm ci`. Use `npm run typecheck` for the engine's TypeScript check and `npm run dev -- /path/to/save.b` to inspect a save. When `packages/gtasa-save-engine/GTASAsf1.b` is available locally, use it as the initial real sample. Use `--blocks` for targeted inspection and `--verbose` to include disposable values. Private scripts and experiments under `packages/gtasa-save-engine/private.local/` can assist where available.
+When dependency installation is necessary, use `npm ci`. Use `npm run typecheck` for the engine's TypeScript check and `npm run dev -- /path/to/save.b` to inspect a save. When `packages/gtasa-save-engine/GTASAsf1.b` is available locally, use it as the initial real sample. Use `--blocks` to filter the printed output after parsing and `--verbose` to include disposable values. The CLI prints non-finite numbers as JSON `null`. Use the parser directly when inspecting those values. Private scripts and experiments under `packages/gtasa-save-engine/private.local/` can assist where available.
 
-Run the parser and examine its output when changing schemas. Verify the relevant block boundaries, actual byte consumption, offsets, sizes, alignment, physical and logical counts, value coherence, data preservation, and agreement with inferred types. Use multiple real saves where available. `BLOCK` scanning is a heuristic for investigating unknown or omitted layouts. For a known layout, verify the boundary through consumption according to the schema. Report what each check establishes and what remains unverified.
+Run the parser and examine its output when changing schemas. Verify the relevant block boundaries, actual byte consumption, offsets, sizes, alignment, physical and logical counts, value coherence, data preservation, and agreement with inferred types. Use multiple real saves where available. Schemas consume the binary sequentially, and the signature at the resulting position confirms each next block boundary. Report what each check establishes and what remains unverified.
 
 **Current phase.** Use real saves, targeted scripts, synthetic cases, and private experiments while completing format interpretation. Establish the formal automated test strategy after multiple real saves can be parsed in full. Leave permanent test infrastructure and CI for tasks that explicitly include them. Once that phase starts, test observable contracts, invariants, edge cases, and regressions with deterministic cases. Keep production design driven by its own requirements and prefer simple fixtures to excessive mocking.
 

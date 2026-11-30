@@ -22,17 +22,17 @@ This is a monorepo with two packages:
 
 In TypeScript, `parse(rawData)` returns the inferred `GtaSave` in concise mode. Use `parse(rawData, { mode: "verbose" })` to include disposable fields and obtain `VerboseGtaSave`. Both modes read and validate the same bytes. Disposable fields stay available to conditions and references during interpretation. Values of unknown relevance remain in both modes.
 
-Pass a concrete catalog with `parse(rawData, { metadata: customMetadata })` to infer its modeled blocks. A catalog returned by `selectBlocks` makes those blocks optional, and one typed only as `SaveMetadata` returns `ParsedStruct`. The inferred types describe the shape of a successful read. Offsets, lengths, and input validation remain runtime concerns.
+Pass a concrete catalog with `parse(rawData, { metadata: customMetadata })` to infer its modeled blocks. When the catalog is typed only as `SaveMetadata`, the result is a `ParsedStruct` and a lookup can return `undefined` for a missing key. The parser reads all blocks in the supplied catalog before returning a result.
 
-File validation follows the catalog. `fileSize` declares the exact byte length. `byteSumChecksumAtEndType` declares the integer type of a trailing checksum equal to the sum of all preceding bytes. The interpreter receives only the bytes before the checksum. The built-in classic PC catalog declares `fileSize: 0x31800` and a little-endian `uint32` checksum that covers the padding after block `27`. Both declarations are optional and survive `selectBlocks`. To interpret a fragment, use metadata with both properties omitted.
+File validation follows the catalog. `fileSize` declares the exact byte length. `byteSumChecksumAtEndType` declares the integer type of a trailing checksum equal to the sum of all preceding bytes. The interpreter receives only the bytes before the checksum. The built-in classic PC catalog declares `fileSize: 0x31800` and a little-endian `uint32` checksum that covers the padding after block `27`. Both declarations are optional for custom catalogs.
 
 The interpreter walks the field declarations in `saveMetadata` against the binary buffer. The catalog describes each block using scalar values, vectors, nested structs, arrays, bitfields, and other declarative encodings.
 
 This means:
 
 - Existing encodings can describe new blocks through schema entries alone.
-- Two layout styles from the source documentation are supported directly. Offset layouts use positions relative to the start of the block payload or nested structure. Sequential layouts advance the cursor as fields are read.
-- Array fields can use a fixed count, a count read before the array, a count or byte budget from an earlier field, or an integer terminator checked at the start of each element.
+- Schemas consume fields in declaration order. Use explicit opaque fields for bytes that need to be preserved without interpretation. Alignment uses absolute input offsets.
+- Array fields can use a fixed count, a count read before the array, a count or byte budget from an earlier field, or an integer terminator checked at the start of each element. Counts must be nonnegative safe integers, each item must advance the cursor, and a byte budget must be consumed exactly. Matrix dimensions must match the item count.
 - Conditional fields, bit flags, struct nesting, and non-trivial memory layouts (such as an array stored in a different order than its logical shape) are all expressible in the schema without special-casing the engine.
 
 A schema with `sizePrefix` declares whether the prefix is validated and uses `sizeGuard` for the body size. The body size excludes the prefix, and the parsed result omits the prefix. The classic PC loader inspected for block `02` consumes the ped and object prefixes without comparing their values. The catalog follows that behavior and checks the size consumed by each body.
@@ -43,7 +43,7 @@ Bitfield declarations cover every bit in a stored word exactly once. A single `b
 
 For a prefixed array, `adjustment` is added to the stored count to determine how many elements to read. A terminated array consumes its marker once and returns the preceding elements. These framing values are omitted from the result. A future writer will derive the stored count as the array length minus the adjustment and emit a terminator after the last element where required.
 
-When inspecting selected blocks, the parser skips intervening payloads by scanning for the next `BLOCK` signature. This is a heuristic for format investigation. A matching sequence can occur inside a payload.
+At each block boundary, the interpreter compares the expected signature byte for byte. It validates catalog declarations before interpreting fields and resolves conditions and count references against values available at the point of use.
 
 ## Status
 
@@ -72,7 +72,7 @@ npm run dev -- /path/to/GTASAsf1.b --verbose
 npm run typecheck
 ```
 
-The workspace command `npm run dev -w gtasa-save-engine` also works. With no path argument, both commands look for `GTASAsf1.b` in the engine workspace. The CLI prints a status line followed by JSON. The project currently runs TypeScript through `tsx` and checks types with `tsc --noEmit`.
+The workspace command `npm run dev -w gtasa-save-engine` also works. With no path argument, both commands look for `GTASAsf1.b` in the engine workspace. The CLI prints a status line followed by JSON. `--blocks` filters the printed result after the whole save has been parsed and validated. It accepts exact IDs and unambiguous prefixes. The parser retains `NaN` and infinities, which the CLI prints as `null` because JSON has no representation for non-finite numbers. The project runs TypeScript through `tsx` and checks types with `tsc --noEmit`.
 
 ## Format corrections
 

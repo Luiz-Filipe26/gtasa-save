@@ -16,7 +16,7 @@ export type ParsedText = string | { invalidBytes: string };
 export type ParseMode = "concise" | "verbose";
 
 export interface ParsedStruct {
-    [key: string]: ParsedValue;
+    [key: string]: ParsedValue | undefined;
 }
 
 export type ParsedValue =

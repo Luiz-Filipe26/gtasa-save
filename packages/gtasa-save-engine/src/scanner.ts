@@ -2,121 +2,78 @@ export class Scanner {
     private readonly data: Uint8Array;
     private readonly view: DataView;
     private offset: number = 0;
-    private readonly textDecoder = new TextDecoder("utf-8");
 
     constructor(data: Uint8Array) {
         this.data = data;
         this.view = new DataView(data.buffer, data.byteOffset, data.byteLength);
     }
 
-    private ensure(bytes: number): void {
-        if (!this.canRead(bytes)) {
-            throw new Error(
-                `Scanner Error: Out of bounds. Tried to read ${bytes} bytes at offset ${this.offset}`,
-            );
-        }
-    }
-
     public getOffset(): number {
         return this.offset;
     }
 
-    public canRead(bytes: number): boolean {
-        return this.offset + bytes <= this.data.length;
-    }
-
-    public advance(): number {
-        this.ensure(1);
-        return this.data[this.offset++];
-    }
-
-    public peek(): number {
-        this.ensure(1);
-        return this.data[this.offset];
-    }
-
-    public align(boundary: number = 4): void {
-        const remainder = this.offset % boundary;
-        if (remainder !== 0) {
-            this.offset += boundary - remainder;
-        }
+    public canRead(length: number): boolean {
+        return Number.isSafeInteger(length) && length >= 0 && length <= this.data.length - this.offset;
     }
 
     public seek(absoluteOffset: number): void {
-        if (absoluteOffset < 0 || absoluteOffset > this.data.length) {
-            throw new Error(
-                `Scanner Error: Invalid seek offset ${absoluteOffset}`,
-            );
+        if (!Number.isSafeInteger(absoluteOffset) || absoluteOffset < 0 || absoluteOffset > this.data.length) {
+            throw new Error(`Invalid seek offset ${absoluteOffset} for input of ${this.data.length} bytes.`);
         }
         this.offset = absoluteOffset;
     }
 
+    private consume(length: number): number {
+        if (!this.canRead(length)) {
+            throw new Error(
+                `Out of bounds or invalid length: cannot read ${length} bytes at offset ${this.offset} ` +
+                `with ${this.data.length - this.offset} bytes remaining.`,
+            );
+        }
+
+        const start = this.offset;
+        this.offset = start + length;
+        return start;
+    }
+
+    public align(boundary: number): void {
+        if (!Number.isSafeInteger(boundary) || boundary <= 0) {
+            throw new Error(`Invalid alignment boundary ${boundary}.`);
+        }
+        const remainder = this.offset % boundary;
+        if (remainder !== 0) this.consume(boundary - remainder);
+    }
+
     public readUint8(): number {
-        this.ensure(1);
-        const value = this.view.getUint8(this.offset);
-        this.offset += 1;
-        return value;
+        return this.view.getUint8(this.consume(1));
     }
 
     public readInt8(): number {
-        this.ensure(1);
-        const value = this.view.getInt8(this.offset);
-        this.offset += 1;
-        return value;
+        return this.view.getInt8(this.consume(1));
     }
 
     public readUint16(): number {
-        this.ensure(2);
-        const value = this.view.getUint16(this.offset, true);
-        this.offset += 2;
-        return value;
+        return this.view.getUint16(this.consume(2), true);
     }
 
     public readInt16(): number {
-        this.ensure(2);
-        const value = this.view.getInt16(this.offset, true);
-        this.offset += 2;
-        return value;
+        return this.view.getInt16(this.consume(2), true);
     }
 
     public readUint32(): number {
-        this.ensure(4);
-        const value = this.view.getUint32(this.offset, true);
-        this.offset += 4;
-        return value;
+        return this.view.getUint32(this.consume(4), true);
     }
 
     public readInt32(): number {
-        this.ensure(4);
-        const value = this.view.getInt32(this.offset, true);
-        this.offset += 4;
-        return value;
+        return this.view.getInt32(this.consume(4), true);
     }
 
     public readFloat32(): number {
-        this.ensure(4);
-        const value = this.view.getFloat32(this.offset, true);
-        this.offset += 4;
-        return value;
+        return this.view.getFloat32(this.consume(4), true);
     }
 
     public readBytes(length: number): Uint8Array {
-        this.ensure(length);
-        const chunk = this.data.subarray(this.offset, this.offset + length);
-        this.offset += length;
-        return chunk;
-    }
-
-    public readString(length: number): string {
-        this.ensure(length);
-
-        const chunk = this.data.subarray(this.offset, this.offset + length);
-        this.offset += length;
-
-        const nullIndex = chunk.indexOf(0);
-        const actualLength = nullIndex !== -1 ? nullIndex : length;
-        const textChunk = chunk.subarray(0, actualLength);
-
-        return this.textDecoder.decode(textChunk);
+        const start = this.consume(length);
+        return this.data.subarray(start, this.offset);
     }
 }

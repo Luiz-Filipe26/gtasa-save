@@ -60,11 +60,14 @@ export interface TextField extends ValueField {
 export interface BooleanBitDef {
     key: string;
     bit: number;
+    startBit?: never;
+    endBit?: never;
     disposable?: true;
 }
 
 export interface IntegerBitsDef {
     key: string;
+    bit?: never;
     startBit: number;
     endBit: number;
     disposable?: true;
@@ -107,13 +110,16 @@ export type ArraySize =
     | { sizeMode: "byteSize"; byteSize: string }
     | { sizeMode: "dynamicRef"; countRef: string };
 
-export interface ArrayField extends ValueField {
+interface ArrayFieldDef extends ValueField {
     type: "array";
-    layout?: "column-major";
-    dims?: readonly [number, number];
     content: ArrayContent;
     size: ArraySize;
 }
+
+export type ArrayField = ArrayFieldDef & (
+    | { layout?: never; dims?: never }
+    | { layout: "column-major"; dims: readonly [number, number] }
+);
 
 export interface AlignField extends BaseField {
     type: "align";
@@ -131,18 +137,7 @@ export type FieldDef =
     | ArrayField
     | AlignField;
 
-export interface OffsetFieldDef {
-    offset: string;
-    field: FieldDef;
-}
-
-export interface OffsetSchemaDef {
-    orderType: "offset";
-    fields: readonly OffsetFieldDef[];
-}
-
-interface SequenceFields {
-    orderType: "sequence";
+interface SchemaFields {
     fields: readonly FieldDef[];
 }
 
@@ -150,12 +145,9 @@ type SchemaSize =
     | { sizePrefix?: never; sizeGuard?: number }
     | { sizePrefix: { type: "uint32"; validate: boolean }; sizeGuard: number };
 
-export type SequenceSchemaDef = SequenceFields & SchemaSize;
-export type SchemaDef = (OffsetSchemaDef & SchemaSize) | SequenceSchemaDef;
+export type SchemaDef = SchemaFields & SchemaSize;
 
-export type ScanBlockDef = { id: string; scanForNextBlock: true };
-
-export type BlockDef = ({ id: string } & SchemaDef) | ScanBlockDef;
+export type BlockDef = { id: string } & SchemaDef;
 
 export interface SaveMetadata {
     fileSize?: number;

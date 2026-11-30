@@ -54,11 +54,9 @@ type InferArrayItem<Content extends ArrayContent, Schemas extends SchemaRegistry
             : never;
 
 type InferArray<Field extends ArrayField, Schemas extends SchemaRegistry, Mode extends ParseMode> =
-    Field extends { layout: "column-major"; dims: readonly [number, number] }
+    Field extends { layout: "column-major" }
         ? InferArrayItem<Field["content"], Schemas, Mode>[][]
-        : "layout" | "dims" extends keyof Field
-            ? InferArrayItem<Field["content"], Schemas, Mode>[] | InferArrayItem<Field["content"], Schemas, Mode>[][]
-            : InferArrayItem<Field["content"], Schemas, Mode>[];
+        : InferArrayItem<Field["content"], Schemas, Mode>[];
 
 type InferField<Field extends FieldDef, Schemas extends SchemaRegistry, Mode extends ParseMode> =
     Field extends { type: keyof ScalarValue } ? ScalarValue[Field["type"]]
@@ -68,14 +66,12 @@ type InferField<Field extends FieldDef, Schemas extends SchemaRegistry, Mode ext
         : Field extends ArrayField ? InferArray<Field, Schemas, Mode>
         : never;
 
-type UnwrapField<Entry> = Entry extends { field: infer Field } ? Field : Entry;
 type OutputFields<Entry, Mode extends ParseMode> = Visible<Extract<
-    UnwrapField<Entry>,
+    Entry,
     Exclude<FieldDef, { type: "align" | "sizeGuard" }>
 >, Mode>;
-type ModeledBlock = Extract<BlockDef, SchemaDef>;
 
-// A spread of scan entries can leave known entries on either side.
+// A variable-length spread can still have fixed entries on either side.
 type VariadicSlots<Entries extends readonly unknown[], Slots = never> =
     Entries extends readonly [infer First, ...infer Rest] ? VariadicSlots<Rest, Slots | [First]>
         : Entries extends readonly [...infer Rest, infer Last] ? VariadicSlots<Rest, Slots | [Last]>
@@ -100,7 +96,7 @@ type GuaranteedKey<Entry, Emitted, Property extends "id" | "key"> = {
 
 type RequiredFieldKeys<Slot, Mode extends ParseMode> =
     Slot extends [infer Entry]
-        ? GuaranteedKey<UnwrapField<Entry>, OutputFields<Entry, Mode> & { condition?: never } & AlwaysVisible<Mode>, "key">
+        ? GuaranteedKey<Entry, OutputFields<Entry, Mode> & { condition?: never } & AlwaysVisible<Mode>, "key">
         : never;
 
 type RequiredBitKeys<Slot, Mode extends ParseMode> =
@@ -109,7 +105,7 @@ type RequiredBitKeys<Slot, Mode extends ParseMode> =
         : never;
 
 type RequiredBlockIds<Slot> =
-    Slot extends [infer Block] ? GuaranteedKey<Block, Extract<Block, ModeledBlock>, "id"> : never;
+    Slot extends [infer Block extends BlockDef] ? GuaranteedKey<Block, Block, "id"> : never;
 
 type Simplify<Shape> = { [Key in keyof Shape]: Shape[Key] };
 type WithRequired<Shape, Keys extends keyof Shape> =
@@ -133,12 +129,12 @@ type InferFields<Fields extends readonly unknown[], Schemas extends SchemaRegist
         : never;
 
 type SaveShape<Blocks extends BlockDef, Schemas extends SchemaRegistry, Mode extends ParseMode> = {
-    [Block in Extract<Blocks, ModeledBlock> as Block["id"]]: InferSchema<Block, Schemas, Mode>;
+    [Block in Blocks as Block["id"]]: InferSchema<Block, Schemas, Mode>;
 };
 
 type InferBlocks<Blocks extends readonly BlockDef[], Schemas extends SchemaRegistry, Mode extends ParseMode> =
     Blocks extends readonly BlockDef[]
-        ? [IndexKey<Extract<Blocks[number], ModeledBlock>["id"]>] extends [never]
+        ? [IndexKey<Blocks[number]["id"]>] extends [never]
             ? WithRequired<
                 SaveShape<Blocks[number], Schemas, Mode>,
                 RequiredBlockIds<FixedSlots<Blocks>>

@@ -71,10 +71,11 @@ export function parse<const Options extends ParseOptions | undefined>(
 // The overloads bind the projected result to the metadata and mode used here.
 export function parse(rawData: Uint8Array, options: ParseOptions = {}): ParsedStruct {
     const { metadata = saveMetadata, mode = "concise" } = options;
+    const signature = new TextEncoder().encode(metadata.blockStartSignature);
+    validateMetadata(metadata, signature);
     const scanner = new Scanner(validateFile(rawData, metadata));
-    validateBitfields(metadata);
     const omissions: Omissions | undefined = mode === "concise" ? new Map() : undefined;
-    const result = parseBlocks(scanner, metadata, omissions);
+    const result = parseBlocks(scanner, metadata, signature, omissions);
 
     // Remove only fields that actually ran, after all parsing contexts are finished.
     if (omissions) {
@@ -85,43 +86,151 @@ export function parse(rawData: Uint8Array, options: ParseOptions = {}): ParsedSt
     return result;
 }
 
-function validateBitfields(metadata: SaveMetadata): void {
-    for (const schema of [...metadata.blocks, ...Object.values(metadata.schemas)]) {
-        if ("scanForNextBlock" in schema) continue;
-        for (const entry of schema.fields) {
-            const field = "field" in entry ? entry.field : entry;
-            if (field.type === "bitfields") validateBitfieldEncoding(field, field.key);
-            if (field.type === "array" && field.content.contentMode === "bitfields") {
-                validateBitfieldEncoding(field.content, field.key);
-            }
+function isNonnegativeInteger(value: unknown): value is number {
+    return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function validateMetadata(metadata: SaveMetadata, signature: Uint8Array): void {
+    if (signature.length === 0) throw new Error("Block signature must not be empty.");
+    if (metadata.fileSize !== undefined && !isNonnegativeInteger(metadata.fileSize)) {
+        throw new Error(`Invalid file size declaration: ${metadata.fileSize}.`);
+    }
+    const checksum = metadata.byteSumChecksumAtEndType;
+    if (checksum !== undefined && !Object.hasOwn(INTEGER_READERS, checksum)) {
+        throw new Error(`Invalid checksum type '${checksum}'.`);
+    }
+
+    const blockIds = new Set<string>();
+    for (const block of metadata.blocks) {
+        validateOutputKey(block.id, blockIds, "block ID", "catalog");
+        validateSchema(block, metadata.schemas, `block '${block.id}'`);
+    }
+    for (const [name, schema] of Object.entries(metadata.schemas)) {
+        validateSchema(schema, metadata.schemas, `schema '${name}'`);
+    }
+}
+
+function validateOutputKey(key: string, keys: Set<string>, kind: string, location: string): void {
+    if (typeof key !== "string" || key === "__proto__") {
+        throw new Error(`Invalid ${kind} '${key}' in ${location}.`);
+    }
+    if (keys.has(key)) throw new Error(`Duplicate ${kind} '${key}' in ${location}.`);
+    keys.add(key);
+}
+
+function validateSchema(schema: SchemaDef, schemas: SaveMetadata["schemas"], location: string): void {
+    if (schema.sizeGuard !== undefined && !isNonnegativeInteger(schema.sizeGuard)) {
+        throw new Error(`Invalid size guard ${schema.sizeGuard} in ${location}.`);
+    }
+    if (schema.sizePrefix !== undefined && (
+        schema.sizePrefix.type !== "uint32" || typeof schema.sizePrefix.validate !== "boolean" ||
+        schema.sizeGuard === undefined
+    )) {
+        throw new Error(`Size prefix in ${location} requires a uint32, a validation policy and a body size guard.`);
+    }
+
+    const keys = new Set<string>();
+    for (const field of schema.fields) {
+        const path = `${location}, field '${field.key}'`;
+        if (field.type !== "align" && field.type !== "sizeGuard") {
+            validateOutputKey(field.key, keys, "field key", location);
+        }
+        if ((field.type === "text" || field.type === "opaque") && !isNonnegativeInteger(field.length)) {
+            throw new Error(`Invalid length ${field.length} in ${path}.`);
+        }
+        switch (field.type) {
+            case "text":
+                if (field.encoding !== "ascii" && field.encoding !== "utf8") {
+                    throw new Error(`Invalid text encoding '${field.encoding}' in ${path}.`);
+                }
+                break;
+            case "align":
+                if (!isNonnegativeInteger(field.boundary) || field.boundary === 0) {
+                    throw new Error(`Invalid alignment boundary ${field.boundary} in ${path}.`);
+                }
+                break;
+            case "sizeGuard":
+                if (!isNonnegativeInteger(field.expected)) {
+                    throw new Error(`Invalid size guard ${field.expected} in ${path}.`);
+                }
+                break;
+            case "struct":
+                validateSchemaReference(schemas, field.schema, path);
+                break;
+            case "bitfields":
+                validateBitfieldEncoding(field, path);
+                break;
+            case "array":
+                validateArray(field, schemas, path);
+                break;
         }
     }
 }
 
-function validateBitfieldEncoding(encoding: BitfieldsEncoding, key: string): void {
+function validateSchemaReference(schemas: SaveMetadata["schemas"], name: string, path: string): void {
+    if (!Object.hasOwn(schemas, name)) throw new Error(`Schema '${name}' is not registered for ${path}.`);
+}
+
+function validateArray(field: ArrayField, schemas: SaveMetadata["schemas"], path: string): void {
+    const { content, size, layout, dims } = field;
+    if (content.contentMode === "schema") validateSchemaReference(schemas, content.schema, path);
+    if (content.contentMode === "bitfields") validateBitfieldEncoding(content, path);
+
+    if (layout !== undefined || dims !== undefined) {
+        if (layout !== "column-major" || !Array.isArray(dims) || dims.length !== 2 ||
+            !dims.every(dimension => isNonnegativeInteger(dimension) && dimension > 0) ||
+            !Number.isSafeInteger(dims[0] * dims[1])) {
+            throw new Error(`Invalid matrix layout or dimensions in ${path}.`);
+        }
+        if (size.sizeMode === "fixed" && size.count !== dims[0] * dims[1]) {
+            throw new Error(`Matrix in ${path} expects ${dims[0] * dims[1]} items, declared ${size.count}.`);
+        }
+    }
+
+    if (size.sizeMode === "fixed" && !isNonnegativeInteger(size.count)) {
+        throw new Error(`Invalid count ${size.count} in ${path}.`);
+    }
+    if (size.sizeMode === "prefix" && size.adjustment !== undefined && !Number.isSafeInteger(size.adjustment)) {
+        throw new Error(`Invalid count adjustment ${size.adjustment} in ${path}.`);
+    }
+    if (size.sizeMode === "terminator") {
+        if (!Object.hasOwn(INTEGER_READERS, size.type)) {
+            throw new Error(`Invalid terminator type '${size.type}' in ${path}.`);
+        }
+        const signed = size.type.startsWith("int");
+        const limit = 2 ** (PRIMITIVE_SIZES[size.type] * 8 - (signed ? 1 : 0));
+        if (!Number.isInteger(size.value) || size.value < (signed ? -limit : 0) || size.value >= limit) {
+            throw new Error(`Invalid ${size.type} terminator ${size.value} in ${path}.`);
+        }
+    }
+}
+
+function validateBitfieldEncoding(encoding: BitfieldsEncoding, path: string): void {
     if (encoding.size !== 1 && encoding.size !== 2 && encoding.size !== 4) {
-        throw new Error(`Invalid bitfield word size in '${key}'.`);
+        throw new Error(`Invalid bitfield word size in ${path}.`);
     }
     const width = encoding.size * 8;
     const limit = 2 ** width;
     const names = new Set<string>();
     let occupied = 0;
-    for (const bit of encoding.bits) {
-        const start = "bit" in bit ? bit.bit : bit.startBit;
-        const end = "bit" in bit ? bit.bit : bit.endBit;
-        if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end >= width) {
-            throw new Error(`Invalid bit range in '${key}.${bit.key}'.`);
+    for (const { key, bit: position, startBit, endBit } of encoding.bits) {
+        validateOutputKey(key, names, "bitfield key", path);
+        if (position !== undefined && (startBit !== undefined || endBit !== undefined)) {
+            throw new Error(`Bitfield '${key}' in ${path} declares both a bit and a range.`);
         }
-        if (names.has(bit.key)) throw new Error(`Duplicate bitfield key '${key}.${bit.key}'.`);
-        names.add(bit.key);
+        const start = position ?? startBit;
+        const end = position ?? endBit;
+        if (!isNonnegativeInteger(start) || !isNonnegativeInteger(end) || end < start || end >= width) {
+            throw new Error(`Invalid bit range for '${key}' in ${path}.`);
+        }
         const mask = (2 ** (end - start + 1) - 1) * 2 ** start;
-        if ((occupied & mask) !== 0) throw new Error(`Overlapping bits in '${key}.${bit.key}'.`);
+        if ((occupied & mask) !== 0) throw new Error(`Overlapping bits for '${key}' in ${path}.`);
         occupied += mask;
     }
-    if (occupied !== limit - 1) throw new Error(`Bitfields in '${key}' must cover all ${width} bits.`);
+    if (occupied !== limit - 1) throw new Error(`Bitfields in ${path} must cover all ${width} bits.`);
     const { sentinel } = encoding;
     if (sentinel !== undefined && (!Number.isInteger(sentinel) || sentinel < 0 || sentinel >= limit)) {
-        throw new Error(`Invalid bitfield sentinel in '${key}'.`);
+        throw new Error(`Invalid bitfield sentinel in ${path}.`);
     }
 }
 
@@ -152,52 +261,40 @@ function validateFile(rawData: Uint8Array, metadata: SaveMetadata): Uint8Array {
 function parseBlocks(
     scanner: Scanner,
     metadata: SaveMetadata,
+    signature: Uint8Array,
     omissions: Omissions | undefined,
 ): ParsedStruct {
     const jsonResult: ParsedStruct = {};
 
-    const { blockStartSignature, blocks, schemas } = metadata;
-    const signatureLength = blockStartSignature.length;
-
-    for (const block of blocks) {
-        const signature = scanner.readString(signatureLength);
-
-        if (signature !== blockStartSignature) {
-            throw new Error(
-                `Expected signature '${blockStartSignature}' for block '${block.id}', ` +
-                `but found '${signature}' at offset 0x${(scanner.getOffset() - signatureLength).toString(16)}.`,
-            );
-        }
-
-        if ("scanForNextBlock" in block) {
-            const payloadOffset = scanner.getOffset();
-            while (scanner.canRead(signatureLength)) {
-                const pos = scanner.getOffset();
-                if (scanner.readString(signatureLength) === blockStartSignature) {
-                    scanner.seek(pos);
-                    break;
-                }
-                scanner.seek(pos + 1);
+    for (const block of metadata.blocks) {
+        const offset = scanner.getOffset();
+        try {
+            if (!scanner.canRead(signature.length)) {
+                throw new Error(`Truncated signature, expected ${signature.length} bytes.`);
             }
-            if (!scanner.canRead(signatureLength)) {
+            const bytes = scanner.readBytes(signature.length);
+            if (!bytes.every((byte, index) => byte === signature[index])) {
                 throw new Error(
-                    `Could not find a block signature after '${block.id}' from offset 0x${payloadOffset.toString(16)}.`,
+                    `Expected signature '${metadata.blockStartSignature}' (hex ${readHex(signature)}), ` +
+                    `found hex ${readHex(bytes)}.`,
                 );
             }
-            continue;
+            jsonResult[block.id] = parseSchema(scanner, block, metadata.schemas, omissions);
+        } catch (error) {
+            throw parseError(`Block '${block.id}' at offset ${offset}`, error);
         }
-
-        const blockBaseOffset = scanner.getOffset();
-        jsonResult[block.id] = parseSchema(scanner, block, blockBaseOffset, schemas, omissions);
     }
 
     return jsonResult;
 }
 
+function parseError(context: string, cause: unknown): Error {
+    return new Error(`${context}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+}
+
 function parseSchema(
     scanner: Scanner,
     schema: SchemaDef,
-    baseOffset: number,
     schemas: SaveMetadata["schemas"],
     omissions: Omissions | undefined,
     parentContext: ParsedStruct = {},
@@ -210,42 +307,30 @@ function parseSchema(
                 `Size prefix mismatch at offset 0x${prefixOffset.toString(16)}: read ${size}, expected ${schema.sizeGuard}.`,
             );
         }
-        baseOffset = scanner.getOffset();
     }
+    const baseOffset = scanner.getOffset();
 
     const result: ParsedStruct = {};
     let disposableKeys: Set<string> | undefined;
 
-    const fieldsToProcess =
-        schema.orderType === "offset"
-            ? schema.fields.map((f) => ({
-                field: f.field,
-                offset: parseInt(f.offset, 16),
-            }))
-            : schema.fields.map((field) => ({
-                field,
-                offset: null,
-            }));
-
-    for (const { field, offset } of fieldsToProcess) {
+    for (const field of schema.fields) {
         const mergedContext: ParsedStruct = {
             ...parentContext,
             ...result,
         };
 
-        if (!checkCondition(field, mergedContext)) continue;
-
-        if (offset !== null) scanner.seek(baseOffset + offset);
-
-        const value = parseField(scanner, field, baseOffset, schemas, omissions, mergedContext);
-
-        if (value !== undefined) {
-            result[field.key] = value;
-            if (omissions && "disposable" in field && field.disposable) {
-                (disposableKeys ??= new Set()).add(field.key);
-            } else {
-                disposableKeys?.delete(field.key);
+        const offset = scanner.getOffset();
+        try {
+            if (!checkCondition(field, mergedContext)) continue;
+            const value = parseField(scanner, field, baseOffset, schemas, omissions, mergedContext);
+            if (value !== undefined) {
+                result[field.key] = value;
+                if (omissions && "disposable" in field && field.disposable) {
+                    (disposableKeys ??= new Set()).add(field.key);
+                }
             }
+        } catch (error) {
+            throw parseError(`Field '${field.key}' at offset ${offset}`, error);
         }
     }
 
@@ -270,7 +355,7 @@ function parseBitfields(
     // Arithmetic truncation keeps a full 32-bit range unsigned.
     const result = Object.fromEntries(encoding.bits.map(bit => [
         bit.key,
-        "bit" in bit
+        bit.bit !== undefined
             ? (raw & (1 << bit.bit)) !== 0
             : (raw >>> bit.startBit) % 2 ** (bit.endBit - bit.startBit + 1),
     ]));
@@ -310,7 +395,7 @@ function parseField(
     omissions: Omissions | undefined,
     context: ParsedStruct,
 ): ParsedValue | undefined {
-    if (field.type in SIMPLE_READERS) {
+    if (Object.hasOwn(SIMPLE_READERS, field.type)) {
         return SIMPLE_READERS[field.type as PrimitiveType | VectorType](scanner);
     }
 
@@ -339,14 +424,7 @@ function parseField(
             return parseBitfields(scanner, field, omissions);
 
         case "struct":
-            const structSchema = schemas[field.schema];
-
-            if (!structSchema)
-                throw new Error(
-                    `Schema '${field.schema}' is not registered in the catalog.`,
-                );
-
-            return parseSchema(scanner, structSchema, scanner.getOffset(), schemas, omissions, context);
+            return parseSchema(scanner, schemas[field.schema], schemas, omissions, context);
 
         case "array":
             return applyArrayLayout(field, parseArrayItems(scanner, field, schemas, omissions, context));
@@ -357,9 +435,12 @@ function parseField(
 }
 
 function applyArrayLayout(field: ArrayField, items: ParsedValue[]): ParsedValue[] {
-    if (field.layout !== "column-major" || !field.dims) return items;
+    if (field.layout !== "column-major") return items;
 
     const [rows, cols] = field.dims;
+    if (items.length !== rows * cols) {
+        throw new Error(`Matrix ${rows}×${cols} expects ${rows * cols} items, read ${items.length}.`);
+    }
     const reshaped: ParsedValue[][] = Array.from(
         { length: rows },
         () => new Array<ParsedValue>(cols),
@@ -383,20 +464,15 @@ function parseArrayItems(
 ): ParsedValue[] {
     const items: ParsedValue[] = [];
     const shouldContinue = createIterationCondition(scanner, field, context);
-    const terminated = field.size.sizeMode === "terminator";
-
     while (shouldContinue()) {
         const offset = scanner.getOffset();
         try {
             items.push(parseArrayItem(scanner, field.content, schemas, omissions, context));
         } catch (error) {
-            if (!terminated) throw error;
-            throw new Error(`Cannot read an item of array '${field.key}' at offset ${offset}.`, {
-                cause: error,
-            });
+            throw parseError(`Cannot read item ${items.length} of array '${field.key}' at offset ${offset}`, error);
         }
-        if (terminated && scanner.getOffset() <= offset) {
-            throw new Error(`Item of array '${field.key}' consumed no bytes at offset ${offset}.`);
+        if (scanner.getOffset() <= offset) {
+            throw new Error(`Item ${items.length - 1} of array '${field.key}' consumed no bytes at offset ${offset}.`);
         }
     }
 
@@ -411,9 +487,7 @@ function parseArrayItem(
     context: ParsedStruct,
 ): ParsedValue {
     if (content.contentMode === "schema") {
-        const schema = schemas[content.schema];
-        if (!schema) throw new Error(`Array schema '${content.schema}' was not found.`);
-        return parseSchema(scanner, schema, scanner.getOffset(), schemas, omissions, context);
+        return parseSchema(scanner, schemas[content.schema], schemas, omissions, context);
     }
     if (content.contentMode === "bitfields") return parseBitfields(scanner, content, omissions);
     return SIMPLE_READERS[content.elementType](scanner);
@@ -427,14 +501,6 @@ function createIterationCondition(
     const size = field.size;
     if (size.sizeMode === "terminator") {
         const width = PRIMITIVE_SIZES[size.type];
-        const signed = size.type.startsWith("int");
-        const bits = width * 8;
-        const limit = 2 ** (signed ? bits - 1 : bits);
-        const minimum = signed ? -limit : 0;
-        if (!Number.isInteger(size.value) || size.value < minimum || size.value >= limit) {
-            throw new Error(`Invalid ${size.type} terminator for array '${field.key}': ${size.value}.`);
-        }
-
         const read = INTEGER_READERS[size.type];
         return () => {
             const offset = scanner.getOffset();
@@ -450,28 +516,30 @@ function createIterationCondition(
     }
 
     if (size.sizeMode === "byteSize") {
-        const totalBytes = context[size.byteSize];
-
-        if (typeof totalBytes !== "number") {
-            throw new Error(
-                `Referenced byteSize field '${size.byteSize}' was not found in the current context.`,
-            );
+        const totalBytes = requireContextValue(context, size.byteSize);
+        if (!isNonnegativeInteger(totalBytes)) {
+            throw new Error(`Invalid byte budget from '${size.byteSize}': expected a nonnegative safe integer.`);
         }
-
-        const endOffset = scanner.getOffset() + totalBytes;
-
-        return () => scanner.getOffset() < endOffset;
+        const start = scanner.getOffset();
+        if (!scanner.canRead(totalBytes)) {
+            throw new Error(`Byte budget of ${totalBytes} bytes at offset ${start} exceeds the remaining input.`);
+        }
+        return () => {
+            const consumed = scanner.getOffset() - start;
+            if (consumed > totalBytes) {
+                throw new Error(`Byte budget exceeded at offset ${scanner.getOffset()}: expected ${totalBytes} bytes, read ${consumed}.`);
+            }
+            return consumed < totalBytes;
+        };
     }
 
     let count: number;
     if (size.sizeMode === "fixed") {
         count = size.count;
     } else if (size.sizeMode === "dynamicRef") {
-        const reference = context[size.countRef];
-        if (typeof reference !== "number") {
-            throw new Error(
-                `Dynamic reference '${size.countRef}' was not found in the current context for field '${field.key}'.`,
-            );
+        const reference = requireContextValue(context, size.countRef);
+        if (!isNonnegativeInteger(reference)) {
+            throw new Error(`Invalid count from '${size.countRef}': expected a nonnegative safe integer, got ${reference}.`);
         }
         count = reference;
     } else {
@@ -479,7 +547,7 @@ function createIterationCondition(
         const prefix = scanner.readUint32();
         const adjustment = size.adjustment ?? 0;
         count = prefix + adjustment;
-        if (!Number.isSafeInteger(adjustment) || !Number.isSafeInteger(count) || count < 0) {
+        if (!isNonnegativeInteger(count)) {
             throw new Error(
                 `Invalid count for array '${field.key}' at offset ${offset}: prefix ${prefix}, adjustment ${adjustment}.`,
             );
@@ -490,13 +558,17 @@ function createIterationCondition(
     return () => i++ < count;
 }
 
+function requireContextValue(context: ParsedStruct, key: string): ParsedValue {
+    const value = Object.hasOwn(context, key) ? context[key] : undefined;
+    if (value === undefined) throw new Error(`Reference '${key}' is not available in the current context.`);
+    return value;
+}
+
 function checkCondition(field: FieldDef, context: ParsedStruct): boolean {
     if (!field.condition) return true;
 
     const condition = field.condition;
-    const value = context[condition.field];
-
-    if (value === undefined) return true;
+    const value = requireContextValue(context, condition.field);
 
     switch (condition.mode) {
         case "notIn":
@@ -509,6 +581,12 @@ function checkCondition(field: FieldDef, context: ParsedStruct): boolean {
             return !condition.notIn.includes(value);
 
         case "equals":
+            if (typeof value !== typeof condition.value) {
+                throw new Error(
+                    `Field '${condition.field}' has an incompatible type for the 'equals' condition: ` +
+                    `expected ${typeof condition.value}, got ${typeof value}.`,
+                );
+            }
             return value === condition.value;
     }
 }

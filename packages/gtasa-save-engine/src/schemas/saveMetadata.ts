@@ -1,5 +1,5 @@
 import type { InferSave } from "../types/inferSave";
-import type { BlockDef, SaveMetadata, ScanBlockDef } from "../types/metadata";
+import type { SaveMetadata } from "../types/metadata";
 
 export const saveMetadata = {
     fileSize: 0x31800,
@@ -7,7 +7,6 @@ export const saveMetadata = {
     blockStartSignature: "BLOCK",
     schemas: {
         storedCarSchema: {
-            orderType: "sequence",
             sizeGuard: 0x40,
             fields: [
                 { key: "coords", type: "vec3" },
@@ -62,7 +61,6 @@ export const saveMetadata = {
             ],
         },
         saveGarageSchema: {
-            orderType: "sequence",
             sizeGuard: 0x50,
             fields: [
                 { key: "garageType", type: "uint8" },
@@ -104,7 +102,6 @@ export const saveMetadata = {
             ],
         },
         scriptBrainSchema: {
-            orderType: "sequence",
             sizeGuard: 0x14,
             fields: [
                 { key: "streamedScriptIndex", type: "int16" },
@@ -118,7 +115,6 @@ export const saveMetadata = {
             ],
         },
         staticReplacementSchema: {
-            orderType: "sequence",
             sizeGuard: 0x10,
             fields: [
                 { key: "type", type: "uint32" },
@@ -128,7 +124,6 @@ export const saveMetadata = {
             ],
         },
         invisibleObjectSchema: {
-            orderType: "sequence",
             sizeGuard: 0x8,
             fields: [
                 { key: "type", type: "uint32" },
@@ -136,7 +131,6 @@ export const saveMetadata = {
             ],
         },
         lodAssignmentSchema: {
-            orderType: "sequence",
             sizeGuard: 0x8,
             fields: [
                 { key: "objectHandle", type: "int32" },
@@ -144,7 +138,6 @@ export const saveMetadata = {
             ],
         },
         attachedAnimationGroupSchema: {
-            orderType: "sequence",
             sizeGuard: 0x14,
             fields: [
                 { key: "modelId", type: "int32" },
@@ -152,7 +145,6 @@ export const saveMetadata = {
             ],
         },
         threadSchema: {
-            orderType: "sequence",
             sizeGuard: 0x106,
             fields: [
                 { key: "handle", type: "uint16" },
@@ -212,7 +204,6 @@ export const saveMetadata = {
             ],
         },
         weaponSchema: {
-            orderType: "sequence",
             sizeGuard: 0x1c,
             // The ped loader recreates the weapon using its type and total ammo,
             // then restores the saved ammo in the clip.
@@ -229,7 +220,6 @@ export const saveMetadata = {
             ],
         },
         playerPedSchema: {
-            orderType: "sequence",
             sizeGuard: 0x224,
             fields: [
                 { key: "handle", type: "uint32" },
@@ -240,7 +230,6 @@ export const saveMetadata = {
             ],
         },
         pedStateSchema: {
-            orderType: "sequence",
             // The inspected PC loader reads the fixed body without comparing the prefix, unlike gta-reversed.
             sizePrefix: { type: "uint32", validate: false },
             sizeGuard: 0x18c,
@@ -265,7 +254,6 @@ export const saveMetadata = {
             ],
         },
         playerStateSchema: {
-            orderType: "sequence",
             sizePrefix: { type: "uint32", validate: false },
             sizeGuard: 0x84,
             fields: [
@@ -317,7 +305,6 @@ export const saveMetadata = {
             ],
         },
         objectSchema: {
-            orderType: "sequence",
             sizeGuard: 0x3c,
             fields: [
                 { key: "handle", type: "uint32" },
@@ -326,7 +313,6 @@ export const saveMetadata = {
             ],
         },
         objectStateSchema: {
-            orderType: "sequence",
             // The inspected PC loader reads the fixed body without comparing the prefix, unlike gta-reversed.
             sizePrefix: { type: "uint32", validate: false },
             sizeGuard: 0x30,
@@ -374,7 +360,6 @@ export const saveMetadata = {
             ],
         },
         afterDeathStartSchema: {
-            orderType: "sequence",
             sizeGuard: 0x10,
             fields: [
                 { key: "coords", type: "vec3" },
@@ -382,7 +367,6 @@ export const saveMetadata = {
             ],
         },
         pathEntrySchema: {
-            orderType: "sequence",
             sizeGuard: 0x1c,
             fields: [
                 { key: "minX", type: "float32" },
@@ -397,7 +381,6 @@ export const saveMetadata = {
             ],
         },
         pickupSchema: {
-            orderType: "sequence",
             sizeGuard: 0x20,
             fields: [
                 { key: "currentAssetValue", type: "float32" },
@@ -428,7 +411,6 @@ export const saveMetadata = {
             ],
         },
         restartLocationSchema: {
-            orderType: "sequence",
             sizeGuard: 0x14,
             fields: [
                 { key: "coords", type: "vec3" },
@@ -437,7 +419,6 @@ export const saveMetadata = {
             ],
         },
         blipSchema: {
-            orderType: "sequence",
             sizeGuard: 0x28,
             fields: [
                 { key: "color", type: "uint32" },
@@ -472,7 +453,6 @@ export const saveMetadata = {
             ],
         },
         zoneInfoSchema: {
-            orderType: "sequence",
             sizeGuard: 0x20,
             fields: [
                 { key: "zoneName", type: "text", length: 8, encoding: "ascii" },
@@ -495,7 +475,6 @@ export const saveMetadata = {
             ],
         },
         zonePopulationSchema: {
-            orderType: "sequence",
             sizeGuard: 0x11,
             fields: [
                 {
@@ -533,7 +512,6 @@ export const saveMetadata = {
             ],
         },
         gangInfoSchema: {
-            orderType: "sequence",
             sizeGuard: 0x10,
             fields: [
                 // -1 leaves the normal gang pedestrian selection in effect.
@@ -548,7 +526,6 @@ export const saveMetadata = {
             ],
         },
         carGenSchema: {
-            orderType: "sequence",
             sizeGuard: 0x22,
             fields: [
                 // The index precedes the 0x20-byte body. Its timer is at record offset +0x16.
@@ -591,7 +568,6 @@ export const saveMetadata = {
             ],
         },
         specialPlateSchema: {
-            orderType: "sequence",
             sizeGuard: 0x10,
             fields: [
                 { key: "carGeneratorIndex", type: "int32" },
@@ -599,7 +575,6 @@ export const saveMetadata = {
             ],
         },
         setPieceSchema: {
-            orderType: "sequence",
             sizeGuard: 0x20,
             fields: [
                 // The inspected PC executable waits 40,000 ms after the last generation.
@@ -616,7 +591,6 @@ export const saveMetadata = {
             ],
         },
         pedTypeMaskSchema: {
-            orderType: "sequence",
             sizeGuard: 0x4,
             fields: [
                 {
@@ -661,7 +635,6 @@ export const saveMetadata = {
             ],
         },
         pedRelationshipSchema: {
-            orderType: "sequence",
             sizeGuard: 0x14,
             fields: [
                 { key: "respect", type: "struct", schema: "pedTypeMaskSchema" },
@@ -672,7 +645,6 @@ export const saveMetadata = {
             ],
         },
         shoppingPriceModifierSchema: {
-            orderType: "sequence",
             sizeGuard: 8,
             fields: [
                 // The section determines whether the key is a hash, model ID, weapon type, or code.
@@ -681,7 +653,6 @@ export const saveMetadata = {
             ],
         },
         stuntJumpBoundsSchema: {
-            orderType: "sequence",
             sizeGuard: 0x18,
             fields: [
                 { key: "min", type: "vec3" },
@@ -689,7 +660,6 @@ export const saveMetadata = {
             ],
         },
         stuntJumpSchema: {
-            orderType: "sequence",
             sizeGuard: 0x44,
             fields: [
                 { key: "startBounds", type: "struct", schema: "stuntJumpBoundsSchema" },
@@ -702,7 +672,6 @@ export const saveMetadata = {
             ],
         },
         entryExitConnectionSchema: {
-            orderType: "sequence",
             sizeGuard: 6,
             fields: [
                 { key: "sourceIndex", type: "int16" },
@@ -737,7 +706,6 @@ export const saveMetadata = {
             ],
         },
         radioStationHistorySchema: {
-            orderType: "sequence",
             sizeGuard: 0x110,
             fields: [
                 // The game initializes unused entries in each history to -1.
@@ -768,7 +736,6 @@ export const saveMetadata = {
             ],
         },
         radioProgressSnapshotSchema: {
-            orderType: "sequence",
             sizeGuard: 23,
             fields: [
                 // Cached progression indicators used to detect changes for DJ banter.
@@ -798,7 +765,6 @@ export const saveMetadata = {
             ],
         },
         user3dMarkerSchema: {
-            orderType: "sequence",
             sizeGuard: 0x1c,
             fields: [
                 { key: "inUse", type: "bool8" },
@@ -814,85 +780,82 @@ export const saveMetadata = {
     blocks: [
         {
             id: "block00-simpleVars",
-            orderType: "offset",
             sizeGuard: 0x138,
-            // Offsets start after the block signature.
             fields: [
-                { offset: "0x0000", field: { key: "versionId", type: "uint32" } },
+                { key: "versionId", type: "uint32" },
                 // The title is already translated and uses the game's GXT character encoding.
-                { offset: "0x0004", field: { key: "saveNameGxt", type: "opaque", length: 100 } },
-                { offset: "0x0068", field: { key: "missionPackId", type: "uint8" } },
-                { offset: "0x0069", field: { key: "_align1", type: "opaque", length: 3 } },
-                { offset: "0x006C", field: { key: "currentTown", type: "uint32" } },
-                { offset: "0x0070", field: { key: "cameraCoords", type: "vec3" } },
-                { offset: "0x007C", field: { key: "millisecondsPerGameMinute", type: "uint32" } },
-                { offset: "0x0080", field: { key: "lastGameClockTickMs", type: "uint32" } },
-                { offset: "0x0084", field: { key: "month", type: "uint8" } },
-                { offset: "0x0085", field: { key: "day", type: "uint8" } },
-                { offset: "0x0086", field: { key: "hour", type: "uint8" } },
-                { offset: "0x0087", field: { key: "minute", type: "uint8" } },
-                { offset: "0x0088", field: { key: "weekday", type: "uint8" } },
-                { offset: "0x0089", field: { key: "monthCopy", type: "uint8" } },
-                { offset: "0x008A", field: { key: "dayCopy", type: "uint8" } },
-                { offset: "0x008B", field: { key: "hourCopy", type: "uint8" } },
-                { offset: "0x008C", field: { key: "minuteCopy", type: "uint8" } },
-                { offset: "0x008D", field: { key: "timeCopyFlag", type: "bool8" } },
-                { offset: "0x008E", field: { key: "padMode", type: "int16" } },
-                { offset: "0x0090", field: { key: "hasEverCheated", type: "bool8" } },
-                { offset: "0x0091", field: { key: "_align2", type: "opaque", length: 3 } },
-                { offset: "0x0094", field: { key: "gameTimeMs", type: "uint32" } },
-                { offset: "0x0098", field: { key: "timeScale", type: "float32" } },
-                { offset: "0x009C", field: { key: "timeStep", type: "float32" } },
-                { offset: "0x00A0", field: { key: "unclippedTimeStep", type: "float32" } },
-                { offset: "0x00A4", field: { key: "framesProcessed", type: "uint32" } },
-                { offset: "0x00A8", field: { key: "previousWeatherId", type: "int16" } },
-                { offset: "0x00AA", field: { key: "currentWeatherId", type: "int16" } },
-                { offset: "0x00AC", field: { key: "forcedWeatherId", type: "int16" } }, // -1 leaves weather unforced.
-                { offset: "0x00AE", field: { key: "weatherAlignmentPadding", type: "opaque", length: 2, disposable: true } },
-                { offset: "0x00B0", field: { key: "weatherInterpolation", type: "float32" } },
-                { offset: "0x00B4", field: { key: "weatherTypeInList", type: "uint32" } },
-                { offset: "0x00B8", field: { key: "rainAmount", type: "float32" } },
-                { offset: "0x00BC", field: { key: "vehicleCameraView", type: "uint32" } },
-                { offset: "0x00C0", field: { key: "onFootCameraView", type: "uint32" } },
-                { offset: "0x00C4", field: { key: "currentInterior", type: "uint32" } },
-                { offset: "0x00C8", field: { key: "invertLook", type: "bool8" } },
-                { offset: "0x00C9", field: { key: "_align3", type: "opaque", length: 3 } },
-                { offset: "0x00CC", field: { key: "extraColorId", type: "int32" } },
-                { offset: "0x00D0", field: { key: "extraColorEnabled", type: "bool8" } },
-                { offset: "0x00D1", field: { key: "_align4", type: "opaque", length: 3 } },
-                { offset: "0x00D4", field: { key: "extraColorInterpolation", type: "float32" } },
-                { offset: "0x00D8", field: { key: "extraColorWeatherId", type: "int32" } },
-                { offset: "0x00DC", field: { key: "currentWaterConfig", type: "uint32" } },
-                { offset: "0x00E0", field: { key: "riotModeFlag", type: "bool8" } },
-                { offset: "0x00E1", field: { key: "riotModeWithoutPoliceCars", type: "bool8" } },
-                { offset: "0x00E2", field: { key: "_align5", type: "opaque", length: 2 } },
-                { offset: "0x00E4", field: { key: "maxWantedLevel", type: "uint32" } },
-                { offset: "0x00E8", field: { key: "maxChaos", type: "uint32" } },
-                { offset: "0x00EC", field: { key: "isFrenchGame", type: "bool8" } },
-                { offset: "0x00ED", field: { key: "isGermanGame", type: "bool8" } },
-                { offset: "0x00EE", field: { key: "uncensoredContentEnabled", type: "bool8" } },
-                { offset: "0x00EF", field: { key: "reservedAfterRegionalFlags", type: "opaque", length: 45 } },
-                { offset: "0x011C", field: { key: "cinematicCameraHelpRemaining", type: "uint8" } },
-                { offset: "0x011D", field: { key: "_align6", type: "opaque", length: 1 } },
-                { offset: "0x011E", field: { key: "sysYear", type: "uint16" } },
-                { offset: "0x0120", field: { key: "sysMonth", type: "uint16" } },
-                { offset: "0x0122", field: { key: "sysDayOfWeek", type: "uint16" } },
-                { offset: "0x0124", field: { key: "sysDay", type: "uint16" } },
-                { offset: "0x0126", field: { key: "sysHour", type: "uint16" } },
-                { offset: "0x0128", field: { key: "sysMinute", type: "uint16" } },
-                { offset: "0x012A", field: { key: "sysSecond", type: "uint16" } },
-                { offset: "0x012C", field: { key: "sysMilliseconds", type: "uint16" } },
-                { offset: "0x012E", field: { key: "_align7", type: "opaque", length: 2 } },
-                { offset: "0x0130", field: { key: "playerTargetMarkerHandle", type: "uint32" } },
-                { offset: "0x0134", field: { key: "vehicleStealingHelpShown", type: "bool8" } },
-                { offset: "0x0135", field: { key: "allTaxisHaveNitro", type: "bool8" } },
-                { offset: "0x0136", field: { key: "prostitutesPayYou", type: "bool8" } },
-                { offset: "0x0137", field: { key: "_align8", type: "opaque", length: 1 } },
+                { key: "saveNameGxt", type: "opaque", length: 100 },
+                { key: "missionPackId", type: "uint8" },
+                { key: "_align1", type: "opaque", length: 3 },
+                { key: "currentTown", type: "uint32" },
+                { key: "cameraCoords", type: "vec3" },
+                { key: "millisecondsPerGameMinute", type: "uint32" },
+                { key: "lastGameClockTickMs", type: "uint32" },
+                { key: "month", type: "uint8" },
+                { key: "day", type: "uint8" },
+                { key: "hour", type: "uint8" },
+                { key: "minute", type: "uint8" },
+                { key: "weekday", type: "uint8" },
+                { key: "monthCopy", type: "uint8" },
+                { key: "dayCopy", type: "uint8" },
+                { key: "hourCopy", type: "uint8" },
+                { key: "minuteCopy", type: "uint8" },
+                { key: "timeCopyFlag", type: "bool8" },
+                { key: "padMode", type: "int16" },
+                { key: "hasEverCheated", type: "bool8" },
+                { key: "_align2", type: "opaque", length: 3 },
+                { key: "gameTimeMs", type: "uint32" },
+                { key: "timeScale", type: "float32" },
+                { key: "timeStep", type: "float32" },
+                { key: "unclippedTimeStep", type: "float32" },
+                { key: "framesProcessed", type: "uint32" },
+                { key: "previousWeatherId", type: "int16" },
+                { key: "currentWeatherId", type: "int16" },
+                { key: "forcedWeatherId", type: "int16" }, // -1 leaves weather unforced.
+                { key: "weatherAlignmentPadding", type: "opaque", length: 2, disposable: true },
+                { key: "weatherInterpolation", type: "float32" },
+                { key: "weatherTypeInList", type: "uint32" },
+                { key: "rainAmount", type: "float32" },
+                { key: "vehicleCameraView", type: "uint32" },
+                { key: "onFootCameraView", type: "uint32" },
+                { key: "currentInterior", type: "uint32" },
+                { key: "invertLook", type: "bool8" },
+                { key: "_align3", type: "opaque", length: 3 },
+                { key: "extraColorId", type: "int32" },
+                { key: "extraColorEnabled", type: "bool8" },
+                { key: "_align4", type: "opaque", length: 3 },
+                { key: "extraColorInterpolation", type: "float32" },
+                { key: "extraColorWeatherId", type: "int32" },
+                { key: "currentWaterConfig", type: "uint32" },
+                { key: "riotModeFlag", type: "bool8" },
+                { key: "riotModeWithoutPoliceCars", type: "bool8" },
+                { key: "_align5", type: "opaque", length: 2 },
+                { key: "maxWantedLevel", type: "uint32" },
+                { key: "maxChaos", type: "uint32" },
+                { key: "isFrenchGame", type: "bool8" },
+                { key: "isGermanGame", type: "bool8" },
+                { key: "uncensoredContentEnabled", type: "bool8" },
+                { key: "reservedAfterRegionalFlags", type: "opaque", length: 45 },
+                { key: "cinematicCameraHelpRemaining", type: "uint8" },
+                { key: "_align6", type: "opaque", length: 1 },
+                { key: "sysYear", type: "uint16" },
+                { key: "sysMonth", type: "uint16" },
+                { key: "sysDayOfWeek", type: "uint16" },
+                { key: "sysDay", type: "uint16" },
+                { key: "sysHour", type: "uint16" },
+                { key: "sysMinute", type: "uint16" },
+                { key: "sysSecond", type: "uint16" },
+                { key: "sysMilliseconds", type: "uint16" },
+                { key: "_align7", type: "opaque", length: 2 },
+                { key: "playerTargetMarkerHandle", type: "uint32" },
+                { key: "vehicleStealingHelpShown", type: "bool8" },
+                { key: "allTaxisHaveNitro", type: "bool8" },
+                { key: "prostitutesPayYou", type: "bool8" },
+                { key: "_align8", type: "opaque", length: 1 },
             ],
         },
         {
             id: "block01-script",
-            orderType: "sequence",
             fields: [
                 { key: "globalVarSpaceSize", type: "uint32" },
                 {
@@ -957,7 +920,6 @@ export const saveMetadata = {
         },
         {
             id: "block02-playersAndObjects",
-            orderType: "sequence",
             fields: [
                 { key: "numberOfPlayers", type: "uint32" },
                 {
@@ -977,7 +939,6 @@ export const saveMetadata = {
         },
         {
             id: "block03-garages",
-            orderType: "sequence",
             fields: [
                 { key: "numberOfGarages", type: "uint32" },
                 { key: "freeBombs", type: "uint8" },
@@ -1011,7 +972,6 @@ export const saveMetadata = {
         },
         {
             id: "block04-gameLogic",
-            orderType: "sequence",
             fields: [
                 { key: "numberOfAfterDeathStartPoints", type: "int32" },
                 { key: "loseStuffAfterWasted", type: "bool8" },
@@ -1028,7 +988,6 @@ export const saveMetadata = {
         },
         {
             id: "block05-paths",
-            orderType: "sequence",
             fields: [
                 { key: "count", type: "uint32" },
                 {
@@ -1041,7 +1000,6 @@ export const saveMetadata = {
         },
         {
             id: "block06-pickups",
-            orderType: "sequence",
             sizeGuard: 0x4dd3,
             fields: [
                 {
@@ -1063,12 +1021,10 @@ export const saveMetadata = {
         },
         {
             id: "block07-phoneInfo",
-            orderType: "sequence",
             fields: [], // No payload in the classic PC format examined.
         },
         {
             id: "block08-restartLocations",
-            orderType: "sequence",
             fields: [
                 { key: "hospitalRestartCount", type: "uint16" },
                 {
@@ -1098,7 +1054,6 @@ export const saveMetadata = {
         },
         {
             id: "block09-radarBlips",
-            orderType: "sequence",
             sizeGuard: 0x1b58,
             fields: [
                 {
@@ -1111,7 +1066,6 @@ export const saveMetadata = {
         },
         {
             id: "block10-zones",
-            orderType: "sequence",
             fields: [
                 { key: "currentTown", type: "uint32" },
                 { key: "numberOfInfoZones", type: "uint16" },
@@ -1148,7 +1102,6 @@ export const saveMetadata = {
         },
         {
             id: "block11-gangs",
-            orderType: "sequence",
             sizeGuard: 0xa0,
             fields: [
                 {
@@ -1161,7 +1114,6 @@ export const saveMetadata = {
         },
         {
             id: "block12-carGenerators",
-            orderType: "sequence",
             fields: [
                 { key: "carGenCount", type: "uint32" },
                 { key: "processCounter", type: "uint8" },
@@ -1184,17 +1136,14 @@ export const saveMetadata = {
         },
         {
             id: "block13-pedGenerators",
-            orderType: "sequence",
             fields: [], // No payload in the classic PC format examined.
         },
         {
             id: "block14-audioScriptObjects",
-            orderType: "sequence",
             fields: [], // No payload in the classic PC format examined.
         },
         {
             id: "block15-playerInfo",
-            orderType: "sequence",
             sizePrefix: { type: "uint32", validate: false },
             sizeGuard: 0x28,
             fields: [
@@ -1223,7 +1172,6 @@ export const saveMetadata = {
         },
         {
             id: "block16-stats",
-            orderType: "sequence",
             sizeGuard: 0x794,
             fields: [
                 // SCM stat IDs 0–81, in storage order.
@@ -1563,7 +1511,6 @@ export const saveMetadata = {
         },
         {
             id: "block17-setPieces",
-            orderType: "sequence",
             sizeGuard: 0x1a44,
             fields: [
                 { key: "numSetPieces", type: "uint32" }, // Active count; the full physical array follows.
@@ -1577,7 +1524,6 @@ export const saveMetadata = {
         },
         {
             id: "block18-streamingInfo",
-            orderType: "sequence",
             sizeGuard: 0x66cc,
             fields: [
                 {
@@ -1605,7 +1551,6 @@ export const saveMetadata = {
         },
         {
             id: "block19-pedRelationships",
-            orderType: "sequence",
             sizeGuard: 0x280,
             fields: [
                 {
@@ -1618,7 +1563,6 @@ export const saveMetadata = {
         },
         {
             id: "block20-tags",
-            orderType: "sequence",
             fields: [
                 {
                     // The original PC loader uses the initialized tag pool. Alpha > 228 counts as complete.
@@ -1631,7 +1575,6 @@ export const saveMetadata = {
         },
         {
             id: "block21-iplStore",
-            orderType: "sequence",
             fields: [
                 {
                     // The capacity prefix includes slot 0 (generic), which has no saved flag.
@@ -1645,7 +1588,6 @@ export const saveMetadata = {
         },
         {
             id: "block22-shopping",
-            orderType: "sequence",
             fields: [
                 {
                     key: "priceModifiers",
@@ -1664,7 +1606,6 @@ export const saveMetadata = {
         },
         {
             id: "block23-gangWars",
-            orderType: "sequence",
             sizePrefix: { type: "uint32", validate: false },
             sizeGuard: 0x58,
             fields: [
@@ -1693,7 +1634,6 @@ export const saveMetadata = {
         },
         {
             id: "block24-stuntJumps",
-            orderType: "sequence",
             fields: [
                 {
                     key: "jumps",
@@ -1705,7 +1645,6 @@ export const saveMetadata = {
         },
         {
             id: "block25-entryExits",
-            orderType: "sequence",
             fields: [
                 {
                     key: "entryExitStack",
@@ -1723,7 +1662,6 @@ export const saveMetadata = {
         },
         {
             id: "block26-radio",
-            orderType: "sequence",
             sizeGuard: 0xefc,
             fields: [
                 {
@@ -1745,7 +1683,6 @@ export const saveMetadata = {
         },
         {
             id: "block27-user3dMarkers",
-            orderType: "sequence",
             sizeGuard: 0x8c,
             fields: [
                 {
@@ -1761,34 +1698,3 @@ export const saveMetadata = {
 
 export type GtaSave = InferSave<typeof saveMetadata>;
 export type VerboseGtaSave = InferSave<typeof saveMetadata, "verbose">;
-
-// Selection preserves file metadata but loses the fixed positions of modeled blocks.
-type SelectedMetadata<M extends SaveMetadata> = M extends SaveMetadata ? Omit<M, "blocks"> & {
-    blocks: readonly (M["blocks"][number] | ScanBlockDef)[];
-} : never;
-
-export function selectBlocks<const M extends SaveMetadata>(
-    blockIds: readonly string[],
-    metadata: M,
-): SelectedMetadata<M>;
-export function selectBlocks(blockIds: readonly string[], metadata: SaveMetadata): SaveMetadata {
-    const selected = new Set(
-        blockIds.map((id) => {
-            const index = metadata.blocks.findIndex(
-                (block) =>
-                    !("scanForNextBlock" in block) &&
-                    (block.id === id || block.id.startsWith(`${id}-`)),
-            );
-            if (index === -1) throw new Error(`Unknown or unmodeled block '${id}'.`);
-            return index;
-        }),
-    );
-    if (selected.size === 0) throw new Error("Select at least one block.");
-
-    // Only scan past blocks before the last requested block.
-    const blocks = metadata.blocks.slice(0, Math.max(...selected) + 1).map(
-        (block, index): BlockDef =>
-            selected.has(index) ? block : { id: block.id, scanForNextBlock: true },
-    );
-    return { ...metadata, blocks };
-}

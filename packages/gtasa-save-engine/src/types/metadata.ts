@@ -15,6 +15,7 @@ export const PRIMITIVE_SIZES: Record<PrimitiveType | VectorType, number> = {
 };
 
 export type ConditionDef =
+    | { mode: "in"; field: string; in: readonly (number | string)[] }
     | { mode: "notIn"; field: string; notIn: readonly (number | string)[] }
     | { mode: "equals"; field: string; value: number | string | boolean };
 

@@ -33,13 +33,15 @@ This means:
 - Existing encodings can describe new blocks through schema entries alone.
 - Schemas consume fields in declaration order. Use explicit opaque fields for bytes that need to be preserved without interpretation. Alignment uses absolute input offsets.
 - Array fields can use a fixed count, a count read before the array, a count or byte budget from an earlier field, or an integer terminator checked at the start of each element. Counts must be nonnegative safe integers, each item must advance the cursor, and a byte budget must be consumed exactly. Matrix dimensions must match the item count.
-- Conditional fields, bit flags, struct nesting, and non-trivial memory layouts (such as an array stored in a different order than its logical shape) are all expressible in the schema without special-casing the engine.
+- Conditional fields support equality and membership tests (`in` and `notIn`). Conditions refer to values already read. Bitfields, nested structs, and arrays stored in a different order from their logical shape are also declarative.
 
 A schema with `sizePrefix` declares whether the prefix is validated and uses `sizeGuard` for the body size. The body size excludes the prefix, and the parsed result omits the prefix. The classic PC loader inspected for block `02` consumes the ped and object prefixes without comparing their values. The catalog follows that behavior and checks the size consumed by each body.
 
 Bitfield declarations cover every bit in a stored word exactly once. A single `bit` produces a boolean and an inclusive `startBit`–`endBit` range produces an unsigned integer. An optional sentinel takes precedence and produces `null`, including for array elements.
 
 `text` reads a fixed-capacity NUL-terminated field with an explicit encoding. The result is a string for valid content or `{ invalidBytes: "…" }` with the full field in hexadecimal. `opaque` always returns hexadecimal bytes. The translated GXT save title remains opaque pending a verified codec.
+
+Each script brain consumes eight payload bytes. Types `0` and `1` expose a model ID and activation chance, and types `3` and `5` expose an ASCII script name. Type `-1` exposes its unused payload only in verbose mode. Other selectors, including `2` and `4`, preserve their payload as opaque bytes. Conditional properties are optional in the inferred output types.
 
 For a prefixed array, `adjustment` is added to the stored count to determine how many elements to read. A terminated array consumes its marker once and returns the preceding elements. These framing values are omitted from the result. A future writer will derive the stored count as the array length minus the adjustment and emit a terminator after the last element where required.
 

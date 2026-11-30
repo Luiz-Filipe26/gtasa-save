@@ -571,14 +571,15 @@ function checkCondition(field: FieldDef, context: ParsedStruct): boolean {
     const value = requireContextValue(context, condition.field);
 
     switch (condition.mode) {
+        case "in":
         case "notIn":
             if (typeof value !== "number" && typeof value !== "string") {
                 throw new Error(
-                    `Field '${condition.field}' has an incompatible type for the 'notIn' condition.`,
+                    `Field '${condition.field}' has an incompatible type for the '${condition.mode}' condition.`,
                 );
             }
 
-            return !condition.notIn.includes(value);
+            return condition.mode === "in" ? condition.in.includes(value) : !condition.notIn.includes(value);
 
         case "equals":
             if (typeof value !== typeof condition.value) {

@@ -1,6 +1,11 @@
 import type { InferSave } from "../types/inferSave";
 import type { SaveMetadata } from "../types/metadata";
 
+const numericBrainTypes = [0, 1] as const;
+const namedBrainTypes = [3, 5] as const;
+const unusedBrainType = -1;
+const understoodBrainTypes = [...numericBrainTypes, ...namedBrainTypes, unusedBrainType] as const;
+
 export const saveMetadata = {
     fileSize: 0x31800,
     byteSumChecksumAtEndType: "uint32",
@@ -110,8 +115,43 @@ export const saveMetadata = {
                 { key: "brainActive", type: "bool8" },
                 { key: "paddingBeforeActivationRadius", type: "opaque", length: 3, disposable: true },
                 { key: "activationRadius", type: "float32" },
-                // The brain type selects a script name or a model/generator index and chance.
-                { key: "brainData", type: "opaque", length: 8 },
+                // Exactly one arm consumes the eight bytes at +0x0C.
+                {
+                    key: "modelBinding",
+                    type: "struct",
+                    schema: "scriptBrainModelBindingSchema",
+                    condition: { mode: "in", field: "brainType", in: numericBrainTypes },
+                },
+                {
+                    key: "scriptName",
+                    type: "text",
+                    encoding: "ascii",
+                    length: 8,
+                    condition: { mode: "in", field: "brainType", in: namedBrainTypes },
+                },
+                // Init zeros the payload of untyped slots. Registration overwrites the meaningful members.
+                {
+                    key: "unusedBrainBytes",
+                    type: "opaque",
+                    length: 8,
+                    disposable: true,
+                    condition: { mode: "equals", field: "brainType", value: unusedBrainType },
+                },
+                // Types 2 and 4 have runtime labels but no confirmed payload producer in the inspected PC build.
+                {
+                    key: "unknownBrainBytes",
+                    type: "opaque",
+                    length: 8,
+                    condition: { mode: "notIn", field: "brainType", notIn: understoodBrainTypes },
+                },
+            ],
+        },
+        scriptBrainModelBindingSchema: {
+            sizeGuard: 8,
+            fields: [
+                { key: "modelId", type: "int16" },
+                { key: "activationChancePercent", type: "uint16" },
+                { key: "paddingAfterActivationChance", type: "opaque", length: 4, disposable: true },
             ],
         },
         staticReplacementSchema: {

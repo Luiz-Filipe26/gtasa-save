@@ -1,0 +1,1530 @@
+{
+    "source": "https://github.com/gta-reversed/gta-reversed/blob/bd648c350ab694fb1989e35af29083f100deebe7/source/game_sa/Enums/eStats.h",
+    "fields": {
+        "block16-stats.progressMade": {
+            "id": 0,
+            "symbol": "STAT_PROGRESS_MADE",
+            "line": 15
+        },
+        "block16-stats.totalProgress": {
+            "id": 1,
+            "symbol": "STAT_TOTAL_PROGRESS",
+            "line": 16
+        },
+        "block16-stats.furthestHoop": {
+            "id": 2,
+            "symbol": "STAT_FURTHEST_HOOP",
+            "line": 17
+        },
+        "block16-stats.distanceTraveledOnFoot": {
+            "id": 3,
+            "symbol": "STAT_DISTANCE_TRAVELLED_ON_FOOT",
+            "line": 18
+        },
+        "block16-stats.distanceTraveledByCar": {
+            "id": 4,
+            "symbol": "STAT_DISTANCE_TRAVELLED_BY_CAR",
+            "line": 19
+        },
+        "block16-stats.distanceTraveledByMotorbike": {
+            "id": 5,
+            "symbol": "STAT_DISTANCE_TRAVELLED_BY_MOTORBIKE",
+            "line": 20
+        },
+        "block16-stats.distanceTraveledByBoat": {
+            "id": 6,
+            "symbol": "STAT_DISTANCE_TRAVELLED_BY_BOAT",
+            "line": 21
+        },
+        "block16-stats.distanceTraveledByGolfCart": {
+            "id": 7,
+            "symbol": "STAT_DISTANCE_TRAVELLED_BY_GOLF_CART",
+            "line": 22
+        },
+        "block16-stats.distanceTraveledByHelicopter": {
+            "id": 8,
+            "symbol": "STAT_DISTANCE_TRAVELLED_BY_HELICOPTER",
+            "line": 23
+        },
+        "block16-stats.distanceTraveledByPlane": {
+            "id": 9,
+            "symbol": "STAT_DISTANCE_TRAVELLED_BY_PLANE",
+            "line": 24
+        },
+        "block16-stats.longestWheelieDistance": {
+            "id": 10,
+            "symbol": "STAT_LONGEST_WHEELIE_DISTANCE",
+            "line": 25
+        },
+        "block16-stats.longestStoppieDistance": {
+            "id": 11,
+            "symbol": "STAT_LONGEST_STOPPIE_DISTANCE",
+            "line": 26
+        },
+        "block16-stats.longest2WheelsDistance": {
+            "id": 12,
+            "symbol": "STAT_LONGEST_2_WHEELS_DISTANCE",
+            "line": 27
+        },
+        "block16-stats.moneySpentOnWeapons": {
+            "id": 13,
+            "symbol": "STAT_WEAPON_BUDGET",
+            "line": 28
+        },
+        "block16-stats.moneySpentOnClothes": {
+            "id": 14,
+            "symbol": "STAT_FASHION_BUDGET",
+            "line": 29
+        },
+        "block16-stats.moneySpentOnProperties": {
+            "id": 15,
+            "symbol": "STAT_PROPERTY_BUDGET",
+            "line": 30
+        },
+        "block16-stats.moneySpentOnAutoRepairAndPainting": {
+            "id": 16,
+            "symbol": "STAT_AUTO_REPAIR_AND_PAINTING_BUDGET",
+            "line": 31
+        },
+        "block16-stats.longestWheelieTime": {
+            "id": 17,
+            "symbol": "STAT_LONGEST_WHEELIE_TIME",
+            "line": 32
+        },
+        "block16-stats.longestStoppieTime": {
+            "id": 18,
+            "symbol": "STAT_LONGEST_STOPPIE_TIME",
+            "line": 33
+        },
+        "block16-stats.longest2WheelsTime": {
+            "id": 19,
+            "symbol": "STAT_LONGEST_2_WHEELS_TIME",
+            "line": 34
+        },
+        "block16-stats.moneySpentOnFood": {
+            "id": 20,
+            "symbol": "STAT_FOOD_BUDGET",
+            "line": 35
+        },
+        "block16-stats.fat": {
+            "id": 21,
+            "symbol": "STAT_FAT",
+            "line": 36
+        },
+        "block16-stats.stamina": {
+            "id": 22,
+            "symbol": "STAT_STAMINA",
+            "line": 37
+        },
+        "block16-stats.muscle": {
+            "id": 23,
+            "symbol": "STAT_MUSCLE",
+            "line": 38
+        },
+        "block16-stats.maxHealth": {
+            "id": 24,
+            "symbol": "STAT_MAX_HEALTH",
+            "line": 39
+        },
+        "block16-stats.sexAppeal": {
+            "id": 25,
+            "symbol": "STAT_SEX_APPEAL",
+            "line": 40
+        },
+        "block16-stats.distanceTraveledBySwimming": {
+            "id": 26,
+            "symbol": "STAT_DISTANCE_TRAVELLED_BY_SWIMMING",
+            "line": 41
+        },
+        "block16-stats.distanceTraveledByBicycle": {
+            "id": 27,
+            "symbol": "STAT_DISTANCE_TRAVELLED_BY_BICYCLE",
+            "line": 42
+        },
+        "block16-stats.distanceTraveledOnTreadmill": {
+            "id": 28,
+            "symbol": "STAT_DISTANCE_TRAVELLED_ON_TREADMILL",
+            "line": 43
+        },
+        "block16-stats.distanceTraveledOnExerciseBike": {
+            "id": 29,
+            "symbol": "STAT_DISTANCE_TRAVELLED_ON_EXERCISE_BIKE",
+            "line": 44
+        },
+        "block16-stats.moneySpentOnTattoos": {
+            "id": 30,
+            "symbol": "STAT_TATTOO_BUDGET",
+            "line": 45
+        },
+        "block16-stats.moneySpentOnHaircuts": {
+            "id": 31,
+            "symbol": "STAT_HAIRDRESSING_BUDGET",
+            "line": 46
+        },
+        "block16-stats.girlfriendBudget": {
+            "id": 32,
+            "symbol": "STAT_GIRLFRIEND_BUDGET",
+            "line": 47
+        },
+        "block16-stats.moneySpentOnProstitutes": {
+            "id": 33,
+            "symbol": "STAT_PROSTITUTE_BUDGET",
+            "line": 48
+        },
+        "block16-stats.furnitureBudget": {
+            "id": 34,
+            "symbol": "STAT_FURNITURE_BUDGET",
+            "line": 49
+        },
+        "block16-stats.moneySpentGambling": {
+            "id": 35,
+            "symbol": "STAT_MONEY_SPENT_GAMBLING",
+            "line": 50
+        },
+        "block16-stats.moneyMadeFromPimping": {
+            "id": 36,
+            "symbol": "STAT_MONEY_MADE_FROM_PIMPING",
+            "line": 51
+        },
+        "block16-stats.moneyWonGambling": {
+            "id": 37,
+            "symbol": "STAT_MONEY_WON_GAMBLING",
+            "line": 52
+        },
+        "block16-stats.biggestGamblingWin": {
+            "id": 38,
+            "symbol": "STAT_BIGGEST_GAMBLING_WIN",
+            "line": 53
+        },
+        "block16-stats.biggestGamblingLoss": {
+            "id": 39,
+            "symbol": "STAT_BIGGEST_GAMBLING_LOSS",
+            "line": 54
+        },
+        "block16-stats.largestBurglarySwag": {
+            "id": 40,
+            "symbol": "STAT_LARGEST_BURGLARY_SWAG",
+            "line": 55
+        },
+        "block16-stats.moneyMadeFromBurglary": {
+            "id": 41,
+            "symbol": "STAT_MONEY_MADE_FROM_BURGLARY",
+            "line": 56
+        },
+        "block16-stats.moneySpentBuildingProperty": {
+            "id": 42,
+            "symbol": "STAT_MONEY_SPENT_BUILDING_PROPERTY",
+            "line": 57
+        },
+        "block16-stats.unknownStat43": {
+            "id": 43,
+            "symbol": "STAT_UNUSED",
+            "line": 58
+        },
+        "block16-stats.longestTreadmillTime": {
+            "id": 44,
+            "symbol": "STAT_LONGEST_TREADMILL_TIME",
+            "line": 59
+        },
+        "block16-stats.longestExerciseBikeTime": {
+            "id": 45,
+            "symbol": "STAT_LONGEST_EXERCISE_BIKE_TIME",
+            "line": 60
+        },
+        "block16-stats.heaviestWeightOnBenchPress": {
+            "id": 46,
+            "symbol": "STAT_HEAVIEST_WEIGHT_ON_BENCH_PRESS",
+            "line": 61
+        },
+        "block16-stats.heaviestWeightOnDumbbells": {
+            "id": 47,
+            "symbol": "STAT_HEAVIEST_WEIGHT_ON_DUMBBELLS",
+            "line": 62
+        },
+        "block16-stats.bestTimeIn8Track": {
+            "id": 48,
+            "symbol": "STAT_BEST_TIME_IN_8_TRACK",
+            "line": 63
+        },
+        "block16-stats.bmxBestTime": {
+            "id": 49,
+            "symbol": "STAT_BMX_BEST_TIME",
+            "line": 64
+        },
+        "block16-stats.lightestWeight": {
+            "id": 50,
+            "symbol": "STAT_LIGHTEST_WEIGHT",
+            "line": 65
+        },
+        "block16-stats.longestChaseTimeWith5OrMoreStars": {
+            "id": 51,
+            "symbol": "STAT_LONGEST_CHASE_TIME_WITH_5_OR_MORE_STARS",
+            "line": 66
+        },
+        "block16-stats.lastChaseTimeWith5OrMoreStars": {
+            "id": 52,
+            "symbol": "STAT_LAST_CHASE_TIME_WITH_5_OR_MORE_STARS",
+            "line": 67
+        },
+        "block16-stats.wageBill": {
+            "id": 53,
+            "symbol": "STAT_WAGE_BILL",
+            "line": 68
+        },
+        "block16-stats.moneySpentAtStripClubs": {
+            "id": 54,
+            "symbol": "STAT_STRIP_CLUB_BUDGET",
+            "line": 69
+        },
+        "block16-stats.moneySpentOnCarModifications": {
+            "id": 55,
+            "symbol": "STAT_CAR_MODIFICATION_BUDGET",
+            "line": 70
+        },
+        "block16-stats.timeSpentShopping": {
+            "id": 56,
+            "symbol": "STAT_TIME_SPENT_SHOPPING",
+            "line": 71
+        },
+        "block16-stats.timeSpentGambling": {
+            "id": 57,
+            "symbol": "STAT_TIME_SPENT_GAMBLING",
+            "line": 72
+        },
+        "block16-stats.timeSpentOnLongestMission": {
+            "id": 58,
+            "symbol": "STAT_TIME_SPENT_ON_LONGEST_MISSION",
+            "line": 73
+        },
+        "block16-stats.timeSpentOnQuickestMission": {
+            "id": 59,
+            "symbol": "STAT_TIME_SPENT_ON_QUICKEST_MISSION",
+            "line": 74
+        },
+        "block16-stats.averageMissionTime": {
+            "id": 60,
+            "symbol": "STAT_AVERAGE_MISSION_TIME",
+            "line": 75
+        },
+        "block16-stats.drugsBudget": {
+            "id": 61,
+            "symbol": "STAT_DRUGS_BUDGET",
+            "line": 76
+        },
+        "block16-stats.totalMoneySpentShopping": {
+            "id": 62,
+            "symbol": "STAT_TOTAL_SHOPPING_BUDGET",
+            "line": 77
+        },
+        "block16-stats.timeSpentUnderwater": {
+            "id": 63,
+            "symbol": "STAT_TIME_SPENT_UNDERWATER",
+            "line": 78
+        },
+        "block16-stats.totalRespect": {
+            "id": 64,
+            "symbol": "STAT_TOTAL_RESPECT",
+            "line": 79
+        },
+        "block16-stats.girlfriendRespect": {
+            "id": 65,
+            "symbol": "STAT_GIRLFRIEND_RESPECT",
+            "line": 80
+        },
+        "block16-stats.clothesRespect": {
+            "id": 66,
+            "symbol": "STAT_CLOTHES_RESPECT",
+            "line": 81
+        },
+        "block16-stats.fitnessRespect": {
+            "id": 67,
+            "symbol": "STAT_FITNESS_RESPECT",
+            "line": 82
+        },
+        "block16-stats.respect": {
+            "id": 68,
+            "symbol": "STAT_RESPECT",
+            "line": 83
+        },
+        "block16-stats.pistolSkill": {
+            "id": 69,
+            "symbol": "STAT_PISTOL_SKILL",
+            "line": 84
+        },
+        "block16-stats.silencedPistolSkill": {
+            "id": 70,
+            "symbol": "STAT_SILENCED_PISTOL_SKILL",
+            "line": 85
+        },
+        "block16-stats.desertEagleSkill": {
+            "id": 71,
+            "symbol": "STAT_DESERT_EAGLE_SKILL",
+            "line": 86
+        },
+        "block16-stats.shotgunSkill": {
+            "id": 72,
+            "symbol": "STAT_SHOTGUN_SKILL",
+            "line": 87
+        },
+        "block16-stats.sawnOffShotgunSkill": {
+            "id": 73,
+            "symbol": "STAT_SAWN_OFF_SHOTGUN_SKILL",
+            "line": 88
+        },
+        "block16-stats.combatShotgunSkill": {
+            "id": 74,
+            "symbol": "STAT_COMBAT_SHOTGUN_SKILL",
+            "line": 89
+        },
+        "block16-stats.machinePistolSkill": {
+            "id": 75,
+            "symbol": "STAT_MACHINE_PISTOL_SKILL",
+            "line": 90
+        },
+        "block16-stats.smgSkill": {
+            "id": 76,
+            "symbol": "STAT_SMG_SKILL",
+            "line": 91
+        },
+        "block16-stats.ak47Skill": {
+            "id": 77,
+            "symbol": "STAT_AK_47_SKILL",
+            "line": 92
+        },
+        "block16-stats.m4Skill": {
+            "id": 78,
+            "symbol": "STAT_M4_SKILL",
+            "line": 93
+        },
+        "block16-stats.rifleSkill": {
+            "id": 79,
+            "symbol": "STAT_RIFLE_SKILL",
+            "line": 94
+        },
+        "block16-stats.appearanceScore": {
+            "id": 80,
+            "symbol": "STAT_APPEARANCE",
+            "line": 95
+        },
+        "block16-stats.gamblingSkill": {
+            "id": 81,
+            "symbol": "STAT_GAMBLING",
+            "line": 96
+        },
+        "block16-stats.peopleKilledByOthers": {
+            "id": 120,
+            "symbol": "STAT_PEOPLE_WASTED_BY_OTHERS",
+            "line": 99
+        },
+        "block16-stats.peopleKilledByPlayer": {
+            "id": 121,
+            "symbol": "STAT_PEOPLE_YOUVE_WASTED",
+            "line": 100
+        },
+        "block16-stats.roadVehiclesDestroyed": {
+            "id": 122,
+            "symbol": "STAT_ROAD_VEHICLES_DESTROYED",
+            "line": 101
+        },
+        "block16-stats.boatsDestroyed": {
+            "id": 123,
+            "symbol": "STAT_BOATS_DESTROYED",
+            "line": 102
+        },
+        "block16-stats.planesHelicoptersDestroyed": {
+            "id": 124,
+            "symbol": "STAT_PLANES_HELICOPTERS_DESTROYED",
+            "line": 103
+        },
+        "block16-stats.costOfPropertyDamaged": {
+            "id": 125,
+            "symbol": "STAT_COST_OF_PROPERTY_DAMAGED",
+            "line": 104
+        },
+        "block16-stats.bulletsFired": {
+            "id": 126,
+            "symbol": "STAT_BULLETS_FIRED",
+            "line": 105
+        },
+        "block16-stats.kgsOfExplosivesUsed": {
+            "id": 127,
+            "symbol": "STAT_KGS_OF_EXPLOSIVES_USED",
+            "line": 106
+        },
+        "block16-stats.bulletsThatHit": {
+            "id": 128,
+            "symbol": "STAT_BULLETS_THAT_HIT",
+            "line": 107
+        },
+        "block16-stats.tiresPoppedWithGunfire": {
+            "id": 129,
+            "symbol": "STAT_TIRES_POPPED_WITH_GUNFIRE",
+            "line": 108
+        },
+        "block16-stats.headshots": {
+            "id": 130,
+            "symbol": "STAT_NUMBER_OF_HEADSHOTS",
+            "line": 109
+        },
+        "block16-stats.totalNumberOfWantedStarsAttained": {
+            "id": 131,
+            "symbol": "STAT_TOTAL_NUMBER_OF_WANTED_STARS_ATTAINED",
+            "line": 110
+        },
+        "block16-stats.totalNumberOfWantedStarsEvaded": {
+            "id": 132,
+            "symbol": "STAT_TOTAL_NUMBER_OF_WANTED_STARS_EVADED",
+            "line": 111
+        },
+        "block16-stats.timesArrested": {
+            "id": 133,
+            "symbol": "STAT_TIMES_BUSTED",
+            "line": 112
+        },
+        "block16-stats.daysPassedInGame": {
+            "id": 134,
+            "symbol": "STAT_DAYS_PASSED_IN_GAME",
+            "line": 113
+        },
+        "block16-stats.hospitalVisits": {
+            "id": 135,
+            "symbol": "STAT_NUMBER_OF_HOSPITAL_VISITS",
+            "line": 114
+        },
+        "block16-stats.safehouseVisits": {
+            "id": 136,
+            "symbol": "STAT_SAFEHOUSE_VISITS",
+            "line": 115
+        },
+        "block16-stats.timesCheated": {
+            "id": 137,
+            "symbol": "STAT_TIMES_CHEATED",
+            "line": 116
+        },
+        "block16-stats.vehicleResprays": {
+            "id": 138,
+            "symbol": "STAT_VEHICLE_RESPRAYS",
+            "line": 117
+        },
+        "block16-stats.maximumInsaneJumpDistance": {
+            "id": 139,
+            "symbol": "STAT_MAXIMUM_INSANE_JUMP_DISTANCE",
+            "line": 118
+        },
+        "block16-stats.maximumInsaneJumpHeight": {
+            "id": 140,
+            "symbol": "STAT_MAXIMUM_INSANE_JUMP_HEIGHT",
+            "line": 119
+        },
+        "block16-stats.maximumInsaneJumpFlips": {
+            "id": 141,
+            "symbol": "STAT_MAXIMUM_INSANE_JUMP_FLIPS",
+            "line": 120
+        },
+        "block16-stats.maximumInsaneJumpRotation": {
+            "id": 142,
+            "symbol": "STAT_MAXIMUM_INSANE_JUMP_ROTATION",
+            "line": 121
+        },
+        "block16-stats.bestInsaneStuntAwarded": {
+            "id": 143,
+            "symbol": "STAT_BEST_INSANE_STUNT_AWARDED",
+            "line": 122
+        },
+        "block16-stats.uniqueJumpsFound": {
+            "id": 144,
+            "symbol": "STAT_UNIQUE_JUMPS_FOUND",
+            "line": 123
+        },
+        "block16-stats.uniqueJumpsDone": {
+            "id": 145,
+            "symbol": "STAT_UNIQUE_JUMPS_DONE",
+            "line": 124
+        },
+        "block16-stats.missionAttemptCount": {
+            "id": 146,
+            "symbol": "STAT_MISSION_ATTEMPTS",
+            "line": 125
+        },
+        "block16-stats.missionsPassed": {
+            "id": 147,
+            "symbol": "STAT_MISSIONS_PASSED",
+            "line": 126
+        },
+        "block16-stats.totalNumberOfMissionsInGame": {
+            "id": 148,
+            "symbol": "STAT_TOTAL_NUMBER_OF_MISSIONS_IN_GAME",
+            "line": 127
+        },
+        "block16-stats.cashMadeInATaxi": {
+            "id": 149,
+            "symbol": "STAT_CASH_MADE_IN_A_TAXI",
+            "line": 128
+        },
+        "block16-stats.passengersDroppedOff": {
+            "id": 150,
+            "symbol": "STAT_PASSENGERS_DROPPED_OFF",
+            "line": 129
+        },
+        "block16-stats.peopleSavedInAnAmbulance": {
+            "id": 151,
+            "symbol": "STAT_PEOPLE_SAVED_IN_AN_AMBULANCE",
+            "line": 130
+        },
+        "block16-stats.criminalsKilledOnVigilanteMission": {
+            "id": 152,
+            "symbol": "STAT_CRIMINALS_KILLED_ON_VIGILANTE_MISSION",
+            "line": 131
+        },
+        "block16-stats.totalFiresExtinguished": {
+            "id": 153,
+            "symbol": "STAT_TOTAL_FIRES_EXTINGUISHED",
+            "line": 132
+        },
+        "block16-stats.packagesDelivered": {
+            "id": 154,
+            "symbol": "STAT_PACKAGES_DELIVERED",
+            "line": 133
+        },
+        "block16-stats.assassinations": {
+            "id": 155,
+            "symbol": "STAT_ASSASSINATIONS",
+            "line": 134
+        },
+        "block16-stats.lastDanceScore": {
+            "id": 156,
+            "symbol": "STAT_LAST_DANCE_SCORE",
+            "line": 135
+        },
+        "block16-stats.highestVigilanteMissionLevel": {
+            "id": 157,
+            "symbol": "STAT_HIGHEST_VIGILANTE_MISSION_LEVEL",
+            "line": 136
+        },
+        "block16-stats.highestParamedicMissionLevel": {
+            "id": 158,
+            "symbol": "STAT_HIGHEST_PARAMEDIC_MISSION_LEVEL",
+            "line": 137
+        },
+        "block16-stats.highestFirefighterMissionLevel": {
+            "id": 159,
+            "symbol": "STAT_HIGHEST_FIREFIGHTER_MISSION_LEVEL",
+            "line": 138
+        },
+        "block16-stats.drivingSkill": {
+            "id": 160,
+            "symbol": "STAT_DRIVING_SKILL",
+            "line": 139
+        },
+        "block16-stats.truckMissionsPassed": {
+            "id": 161,
+            "symbol": "STAT_NUMBER_OF_TRUCK_MISSIONS_PASSED",
+            "line": 140
+        },
+        "block16-stats.moneyMadeInTruck": {
+            "id": 162,
+            "symbol": "STAT_MONEY_MADE_IN_TRUCK",
+            "line": 141
+        },
+        "block16-stats.recruitedGangMembersKilled": {
+            "id": 163,
+            "symbol": "STAT_RECRUITED_GANG_MEMBERS_KILLED",
+            "line": 142
+        },
+        "block16-stats.armor": {
+            "id": 164,
+            "symbol": "STAT_ARMOR",
+            "line": 143
+        },
+        "block16-stats.energy": {
+            "id": 165,
+            "symbol": "STAT_ENERGY",
+            "line": 144
+        },
+        "block16-stats.photographsTaken": {
+            "id": 166,
+            "symbol": "STAT_PHOTOGRAPHS_TAKEN",
+            "line": 145
+        },
+        "block16-stats.rampagesAttempted": {
+            "id": 167,
+            "symbol": "STAT_RAMPAGES_ATTEMPTED",
+            "line": 146
+        },
+        "block16-stats.rampagesPassed": {
+            "id": 168,
+            "symbol": "STAT_RAMPAGES_PASSED",
+            "line": 147
+        },
+        "block16-stats.flightTime": {
+            "id": 169,
+            "symbol": "STAT_FLIGHT_TIME",
+            "line": 148
+        },
+        "block16-stats.timesDrowned": {
+            "id": 170,
+            "symbol": "STAT_TIMES_DROWNED",
+            "line": 149
+        },
+        "block16-stats.girlsPimped": {
+            "id": 171,
+            "symbol": "STAT_NUMBER_OF_GIRLS_PIMPED",
+            "line": 150
+        },
+        "block16-stats.bestPositionIn8Track": {
+            "id": 172,
+            "symbol": "STAT_BEST_POSITION_IN_8_TRACK",
+            "line": 151
+        },
+        "block16-stats.timeOnJetpack": {
+            "id": 173,
+            "symbol": "STAT_TIME_ON_JETPACK",
+            "line": 152
+        },
+        "block16-stats.shootingRangeLevelsPassed": {
+            "id": 174,
+            "symbol": "STAT_SHOOTING_RANGE_LEVELS_PASSED",
+            "line": 153
+        },
+        "block16-stats.mostCarsParkedOnValetParking": {
+            "id": 175,
+            "symbol": "STAT_MOST_CARS_PARKED_ON_VALET_PARKING",
+            "line": 154
+        },
+        "block16-stats.killsSinceLastCheckpoint": {
+            "id": 176,
+            "symbol": "STAT_KILLS_SINCE_LAST_CHECKPOINT",
+            "line": 155
+        },
+        "block16-stats.totalLegitimateKills": {
+            "id": 177,
+            "symbol": "STAT_TOTAL_LEGITIMATE_KILLS",
+            "line": 156
+        },
+        "block16-stats.bloodringKills": {
+            "id": 178,
+            "symbol": "STAT_NUMBER_OF_BLOODRING_KILLS",
+            "line": 157
+        },
+        "block16-stats.totalTimeInBloodring": {
+            "id": 179,
+            "symbol": "STAT_TOTAL_TIME_IN_BLOODRING",
+            "line": 158
+        },
+        "block16-stats.noMoreHurricanesFlag": {
+            "id": 180,
+            "symbol": "STAT_NO_MORE_HURRICANES_FLAG",
+            "line": 159
+        },
+        "block16-stats.cityProgressStage": {
+            "id": 181,
+            "symbol": "STAT_CITY_UNLOCKED",
+            "line": 160
+        },
+        "block16-stats.policeBribes": {
+            "id": 182,
+            "symbol": "STAT_NUMBER_OF_POLICE_BRIBES",
+            "line": 161
+        },
+        "block16-stats.carsStolen": {
+            "id": 183,
+            "symbol": "STAT_NUMBER_OF_CARS_STOLEN",
+            "line": 162
+        },
+        "block16-stats.currentNumberOfGirlfriends": {
+            "id": 184,
+            "symbol": "STAT_CURRENT_NUMBER_OF_GIRLFRIENDS",
+            "line": 163
+        },
+        "block16-stats.disastrousDates": {
+            "id": 185,
+            "symbol": "STAT_NUMBER_OF_DISASTROUS_DATES",
+            "line": 164
+        },
+        "block16-stats.girlsDated": {
+            "id": 186,
+            "symbol": "STAT_NUMBER_OF_GIRLS_DATED",
+            "line": 165
+        },
+        "block16-stats.timesScoredWithAGirl": {
+            "id": 187,
+            "symbol": "STAT_NUMBER_OF_TIMES_SCORED_WITH_A_GIRL",
+            "line": 166
+        },
+        "block16-stats.successfulDates": {
+            "id": 188,
+            "symbol": "STAT_NUMBER_OF_SUCCESSFUL_DATES",
+            "line": 167
+        },
+        "block16-stats.girlsDumped": {
+            "id": 189,
+            "symbol": "STAT_NUMBER_OF_GIRLS_DUMPED",
+            "line": 168
+        },
+        "block16-stats.prostitutesVisited": {
+            "id": 190,
+            "symbol": "STAT_NUMBER_OF_PROSTITUTES_VISITED",
+            "line": 169
+        },
+        "block16-stats.housesBurgled": {
+            "id": 191,
+            "symbol": "STAT_NUMBER_OF_HOUSES_BURGLED",
+            "line": 170
+        },
+        "block16-stats.safesCracked": {
+            "id": 192,
+            "symbol": "STAT_NUMBER_OF_SAFES_CRACKED",
+            "line": 171
+        },
+        "block16-stats.burglarStatus": {
+            "id": 193,
+            "symbol": "STAT_BURGULAR_STATUS",
+            "line": 172
+        },
+        "block16-stats.stolenItemsSold": {
+            "id": 194,
+            "symbol": "STAT_NUMBER_OF_STOLEN_ITEMS_SOLD",
+            "line": 173
+        },
+        "block16-stats.eightBallsInPool": {
+            "id": 195,
+            "symbol": "STAT_NUMBER_OF_EIGHT_BALLS_IN_POOL",
+            "line": 174
+        },
+        "block16-stats.totalNumberOfWinsPlayingPool": {
+            "id": 196,
+            "symbol": "STAT_TOTAL_NUMBER_OF_WINS_PLAYING_POOL",
+            "line": 175
+        },
+        "block16-stats.totalNumberOfLossesPlayingPool": {
+            "id": 197,
+            "symbol": "STAT_TOTAL_NUMBER_OF_LOSSES_PLAYING_POOL",
+            "line": 176
+        },
+        "block16-stats.timesVisitedTheGym": {
+            "id": 198,
+            "symbol": "STAT_TIMES_VISITED_THE_GYM",
+            "line": 177
+        },
+        "block16-stats.bodyType": {
+            "id": 199,
+            "symbol": "STAT_BODY_TYPE",
+            "line": 178
+        },
+        "block16-stats.mealsEaten": {
+            "id": 200,
+            "symbol": "STAT_NUMBER_OF_MEALS_EATEN",
+            "line": 179
+        },
+        "block16-stats.moneyMadeInQuarry": {
+            "id": 201,
+            "symbol": "STAT_MONEY_MADE_IN_QUARRY",
+            "line": 180
+        },
+        "block16-stats.timeTakenToCompleteQuarry": {
+            "id": 202,
+            "symbol": "STAT_TIME_TAKEN_TO_COMPLETE_QUARRY",
+            "line": 181
+        },
+        "block16-stats.furniturePurchased": {
+            "id": 203,
+            "symbol": "STAT_NUMBER_OF_FURNITURE_PURCHASED",
+            "line": 182
+        },
+        "block16-stats.favoriteConsoleGame": {
+            "id": 204,
+            "symbol": "STAT_FAVORITE_CONSOLE_GAME",
+            "line": 183
+        },
+        "block16-stats.highestCivilianPedsKilledOnRampage": {
+            "id": 205,
+            "symbol": "STAT_HIGHEST_CIVILIAN_PEDS_KILLED_ON_RAMPAGE",
+            "line": 184
+        },
+        "block16-stats.highestPolicePedsKilledOnRampage": {
+            "id": 206,
+            "symbol": "STAT_HIGHEST_POLICE_PEDS_KILLED_ON_RAMPAGE",
+            "line": 185
+        },
+        "block16-stats.highestCivilianVehiclesDestroyedOnRampage": {
+            "id": 207,
+            "symbol": "STAT_HIGHEST_CIVILIAN_VEHICLES_DESTROYED_ON_RAMPAGE",
+            "line": 186
+        },
+        "block16-stats.highestPoliceVehiclesDestroyedOnRampage": {
+            "id": 208,
+            "symbol": "STAT_HIGHEST_POLICE_VEHICLES_DESTROYED_ON_RAMPAGE",
+            "line": 187
+        },
+        "block16-stats.highestNumberOfTanksDestroyedOnRampage": {
+            "id": 209,
+            "symbol": "STAT_HIGHEST_NUMBER_OF_TANKS_DESTROYED_ON_RAMPAGE",
+            "line": 188
+        },
+        "block16-stats.pimpingLevel": {
+            "id": 210,
+            "symbol": "STAT_PIMPING_LEVEL",
+            "line": 189
+        },
+        "block16-stats.kickstartBestScore": {
+            "id": 211,
+            "symbol": "STAT_KICKSTART_BEST_SCORE",
+            "line": 190
+        },
+        "block16-stats.bestLapTimeIn8Track": {
+            "id": 212,
+            "symbol": "STAT_BEST_LAP_TIME_IN_8_TRACK",
+            "line": 191
+        },
+        "block16-stats.vehiclesExported": {
+            "id": 213,
+            "symbol": "STAT_NUMBER_OF_VEHICLES_EXPORTED",
+            "line": 192
+        },
+        "block16-stats.vehiclesImported": {
+            "id": 214,
+            "symbol": "STAT_NUMBER_OF_VEHICLES_IMPORTED",
+            "line": 193
+        },
+        "block16-stats.highestBasketballScore": {
+            "id": 215,
+            "symbol": "STAT_HIGHEST_BASKETBALL_SCORE",
+            "line": 194
+        },
+        "block16-stats.firesStarted": {
+            "id": 216,
+            "symbol": "STAT_FIRES_STARTED",
+            "line": 195
+        },
+        "block16-stats.unknownStat217": {
+            "id": 217,
+            "symbol": "STAT_AMOUNT_OF_DRUGS_SOLD",
+            "line": 196
+        },
+        "block16-stats.unknownStat218": {
+            "id": 218,
+            "symbol": "STAT_AMOUNT_OF_DRUGS_BOUGHT",
+            "line": 197
+        },
+        "block16-stats.bestLapTimeInDirtTrack": {
+            "id": 219,
+            "symbol": "STAT_BEST_LAP_TIME_IN_DIRT_TRACK",
+            "line": 198
+        },
+        "block16-stats.bestTimeInDirtTrack": {
+            "id": 220,
+            "symbol": "STAT_BEST_TIME_IN_DIRT_TRACK",
+            "line": 199
+        },
+        "block16-stats.bestPositionInDirtTrack": {
+            "id": 221,
+            "symbol": "STAT_BEST_POSITION_IN_DIRT_TRACK",
+            "line": 200
+        },
+        "block16-stats.nrg500BestTime": {
+            "id": 222,
+            "symbol": "STAT_NRG_500_BEST_TIME",
+            "line": 201
+        },
+        "block16-stats.flyingSkill": {
+            "id": 223,
+            "symbol": "STAT_FLYING_SKILL",
+            "line": 202
+        },
+        "block16-stats.respectMission": {
+            "id": 224,
+            "symbol": "STAT_RESPECT_MISSION",
+            "line": 203
+        },
+        "block16-stats.lungCapacity": {
+            "id": 225,
+            "symbol": "STAT_LUNG_CAPACITY",
+            "line": 204
+        },
+        "block16-stats.unknownStat226": {
+            "id": 226,
+            "symbol": "STAT_GAME_GORE_RATING",
+            "line": 205
+        },
+        "block16-stats.unknownStat227": {
+            "id": 227,
+            "symbol": "STAT_GAME_SEX_RATING",
+            "line": 206
+        },
+        "block16-stats.respectMissionTotal": {
+            "id": 228,
+            "symbol": "STAT_RESPECT_MISSION_TOTAL",
+            "line": 207
+        },
+        "block16-stats.bikeSkill": {
+            "id": 229,
+            "symbol": "STAT_BIKE_SKILL",
+            "line": 208
+        },
+        "block16-stats.cyclingSkill": {
+            "id": 230,
+            "symbol": "STAT_CYCLING_SKILL",
+            "line": 209
+        },
+        "block16-stats.snapshotsTaken": {
+            "id": 231,
+            "symbol": "STAT_SNAPSHOTS_TAKEN",
+            "line": 210
+        },
+        "block16-stats.totalSnapshots": {
+            "id": 232,
+            "symbol": "STAT_TOTAL_SNAPSHOTS",
+            "line": 211
+        },
+        "block16-stats.luck": {
+            "id": 233,
+            "symbol": "STAT_LUCK",
+            "line": 212
+        },
+        "block16-stats.territoriesTakenOver": {
+            "id": 234,
+            "symbol": "STAT_TERRITORIES_TAKEN_OVER",
+            "line": 213
+        },
+        "block16-stats.territoriesLost": {
+            "id": 235,
+            "symbol": "STAT_TERRITORIES_LOST",
+            "line": 214
+        },
+        "block16-stats.territoriesHeld": {
+            "id": 236,
+            "symbol": "STAT_TERRITORIES_HELD",
+            "line": 215
+        },
+        "block16-stats.highestNumberOfTerritoriesHeld": {
+            "id": 237,
+            "symbol": "STAT_HIGHEST_NUMBER_OF_TERRITORIES_HELD",
+            "line": 216
+        },
+        "block16-stats.gangMembersRecruited": {
+            "id": 238,
+            "symbol": "STAT_GANG_MEMBERS_RECRUITED",
+            "line": 217
+        },
+        "block16-stats.enemyGangMembersKilled": {
+            "id": 239,
+            "symbol": "STAT_ENEMY_GANG_MEMBERS_KILLED",
+            "line": 218
+        },
+        "block16-stats.friendlyGangMembersKilled": {
+            "id": 240,
+            "symbol": "STAT_FRIENDLY_GANG_MEMBERS_KILLED",
+            "line": 219
+        },
+        "block16-stats.horseshoesCollected": {
+            "id": 241,
+            "symbol": "STAT_HORSESHOES_COLLECTED",
+            "line": 220
+        },
+        "block16-stats.totalHorseshoes": {
+            "id": 242,
+            "symbol": "STAT_TOTAL_HORSESHOES",
+            "line": 221
+        },
+        "block16-stats.oystersCollected": {
+            "id": 243,
+            "symbol": "STAT_OYSTERS_COLLECTED",
+            "line": 222
+        },
+        "block16-stats.totalOysters": {
+            "id": 244,
+            "symbol": "STAT_TOTAL_OYSTERS",
+            "line": 223
+        },
+        "block16-stats.calories": {
+            "id": 245,
+            "symbol": "STAT_CALORIES",
+            "line": 224
+        },
+        "block16-stats.twoPlayerRampageBestTime": {
+            "id": 246,
+            "symbol": "STAT_2_PLAYER_RAMPAGE_BEST_TIME",
+            "line": 225
+        },
+        "block16-stats.twoPlayerCarRampageBestTime": {
+            "id": 247,
+            "symbol": "STAT_2_PLAYER_CAR_RAMPAGE_BEST_TIME",
+            "line": 226
+        },
+        "block16-stats.twoPlayerOnFootRampageBestTime": {
+            "id": 248,
+            "symbol": "STAT_2_PLAYER_ON_FOOT_RAMPAGE_BEST_TIME",
+            "line": 227
+        },
+        "block16-stats.twoPlayerChopperRampageBestTime": {
+            "id": 249,
+            "symbol": "STAT_2_PLAYER_CHOPPER_RAMPAGE_BEST_TIME",
+            "line": 228
+        },
+        "block16-stats.twoPlayerBikeRampageBestTime": {
+            "id": 250,
+            "symbol": "STAT_2_PLAYER_BIKE_RAMPAGE_BEST_TIME",
+            "line": 229
+        },
+        "block16-stats.keepieUppyBestTime": {
+            "id": 251,
+            "symbol": "STAT_KEEPIE_UPPY_BEST_TIME",
+            "line": 230
+        },
+        "block16-stats.progressWithDenise": {
+            "id": 252,
+            "symbol": "STAT_PROGRESS_WITH_DENISE",
+            "line": 231
+        },
+        "block16-stats.progressWithMichelle": {
+            "id": 253,
+            "symbol": "STAT_PROGRESS_WITH_MICHELLE",
+            "line": 232
+        },
+        "block16-stats.progressWithHelena": {
+            "id": 254,
+            "symbol": "STAT_PROGRESS_WITH_HELENA",
+            "line": 233
+        },
+        "block16-stats.progressWithBarbara": {
+            "id": 255,
+            "symbol": "STAT_PROGRESS_WITH_BARBARA",
+            "line": 234
+        },
+        "block16-stats.progressWithKatie": {
+            "id": 256,
+            "symbol": "STAT_PROGRESS_WITH_KATIE",
+            "line": 235
+        },
+        "block16-stats.progressWithMillie": {
+            "id": 257,
+            "symbol": "STAT_PROGRESS_WITH_MILLIE",
+            "line": 236
+        },
+        "block16-stats.bestPositionInLowriderRace": {
+            "id": 258,
+            "symbol": "STAT_BEST_POSITION_IN_LOWRIDER_RACE",
+            "line": 237
+        },
+        "block16-stats.bestTimeInLowriderRace": {
+            "id": 259,
+            "symbol": "STAT_BEST_TIME_IN_LOWRIDER_RACE",
+            "line": 238
+        },
+        "block16-stats.bestPositionInLittleLoop": {
+            "id": 260,
+            "symbol": "STAT_BEST_POSITION_IN_LITTLE_LOOP",
+            "line": 239
+        },
+        "block16-stats.bestTimeInLittleLoop": {
+            "id": 261,
+            "symbol": "STAT_BEST_TIME_IN_LITTLE_LOOP",
+            "line": 240
+        },
+        "block16-stats.bestPositionInBackroadWanderer": {
+            "id": 262,
+            "symbol": "STAT_BEST_POSITION_IN_BACKROAD_WANDERER",
+            "line": 241
+        },
+        "block16-stats.bestTimeInBackroadWanderer": {
+            "id": 263,
+            "symbol": "STAT_BEST_TIME_IN_BACKROAD_WANDERER",
+            "line": 242
+        },
+        "block16-stats.bestPositionInCityCircuit": {
+            "id": 264,
+            "symbol": "STAT_BEST_POSITION_IN_CITY_CIRCUIT",
+            "line": 243
+        },
+        "block16-stats.bestTimeInCityCircuit": {
+            "id": 265,
+            "symbol": "STAT_BEST_TIME_IN_CITY_CIRCUIT",
+            "line": 244
+        },
+        "block16-stats.bestPositionInVinewood": {
+            "id": 266,
+            "symbol": "STAT_BEST_POSITION_IN_VINEWOOD",
+            "line": 245
+        },
+        "block16-stats.bestTimeInVinewood": {
+            "id": 267,
+            "symbol": "STAT_BEST_TIME_IN_VINEWOOD",
+            "line": 246
+        },
+        "block16-stats.bestPositionInFreeway": {
+            "id": 268,
+            "symbol": "STAT_BEST_POSITION_IN_FREEWAY",
+            "line": 247
+        },
+        "block16-stats.bestTimeInFreeway": {
+            "id": 269,
+            "symbol": "STAT_BEST_TIME_IN_FREEWAY",
+            "line": 248
+        },
+        "block16-stats.bestPositionInIntoTheCountry": {
+            "id": 270,
+            "symbol": "STAT_BEST_POSITION_IN_INTO_THE_COUNTRY",
+            "line": 249
+        },
+        "block16-stats.bestTimeInIntoTheCountry": {
+            "id": 271,
+            "symbol": "STAT_BEST_TIME_IN_INTO_THE_COUNTRY",
+            "line": 250
+        },
+        "block16-stats.bestPositionInBadlandsA": {
+            "id": 272,
+            "symbol": "STAT_BEST_POSITION_IN_BADLANDS_A",
+            "line": 251
+        },
+        "block16-stats.bestTimeInBadlandsA": {
+            "id": 273,
+            "symbol": "STAT_BEST_TIME_IN_BADLANDS_A",
+            "line": 252
+        },
+        "block16-stats.bestPositionInBadlandsB": {
+            "id": 274,
+            "symbol": "STAT_BEST_POSITION_IN_BADLANDS_B",
+            "line": 253
+        },
+        "block16-stats.bestTimeInBadlandsB": {
+            "id": 275,
+            "symbol": "STAT_BEST_TIME_IN_BADLANDS_B",
+            "line": 254
+        },
+        "block16-stats.bestPositionInDirtbikeDanger": {
+            "id": 276,
+            "symbol": "STAT_BEST_POSITION_IN_DIRTBIKE_DANGER",
+            "line": 255
+        },
+        "block16-stats.bestTimeInDirtbikeDanger": {
+            "id": 277,
+            "symbol": "STAT_BEST_TIME_IN_DIRTBIKE_DANGER",
+            "line": 256
+        },
+        "block16-stats.bestPositionInBanditoCounty": {
+            "id": 278,
+            "symbol": "STAT_BEST_POSITION_IN_BANDITO_COUNTY",
+            "line": 257
+        },
+        "block16-stats.bestTimeInBanditoCounty": {
+            "id": 279,
+            "symbol": "STAT_BEST_TIME_IN_BANDITO_COUNTY",
+            "line": 258
+        },
+        "block16-stats.bestPositionInGoGoKart": {
+            "id": 280,
+            "symbol": "STAT_BEST_POSITION_IN_GO_GO_KART",
+            "line": 259
+        },
+        "block16-stats.bestTimeInGoGoKart": {
+            "id": 281,
+            "symbol": "STAT_BEST_TIME_IN_GO_GO_KART",
+            "line": 260
+        },
+        "block16-stats.bestPositionInSanFierroFastlane": {
+            "id": 282,
+            "symbol": "STAT_BEST_POSITION_IN_SAN_FIERRO_FASTLANE",
+            "line": 261
+        },
+        "block16-stats.bestTimeInSanFierroFastlane": {
+            "id": 283,
+            "symbol": "STAT_BEST_TIME_IN_SAN_FIERRO_FASTLANE",
+            "line": 262
+        },
+        "block16-stats.bestPositionInSanFierroHills": {
+            "id": 284,
+            "symbol": "STAT_BEST_POSITION_IN_SAN_FIERRO_HILLS",
+            "line": 263
+        },
+        "block16-stats.bestTimeInSanFierroHills": {
+            "id": 285,
+            "symbol": "STAT_BEST_TIME_IN_SAN_FIERRO_HILLS",
+            "line": 264
+        },
+        "block16-stats.bestPositionInCountryEndurance": {
+            "id": 286,
+            "symbol": "STAT_BEST_POSITION_IN_COUNTRY_ENDURANCE",
+            "line": 265
+        },
+        "block16-stats.bestTimeInCountryEndurance": {
+            "id": 287,
+            "symbol": "STAT_BEST_TIME_IN_COUNTRY_ENDURANCE",
+            "line": 266
+        },
+        "block16-stats.bestPositionInSfToLv": {
+            "id": 288,
+            "symbol": "STAT_BEST_POSITION_IN_SF_TO_LV",
+            "line": 267
+        },
+        "block16-stats.bestTimeInSfToLv": {
+            "id": 289,
+            "symbol": "STAT_BEST_TIME_IN_SF_TO_LV",
+            "line": 268
+        },
+        "block16-stats.bestPositionInDamRider": {
+            "id": 290,
+            "symbol": "STAT_BEST_POSITION_IN_DAM_RIDER",
+            "line": 269
+        },
+        "block16-stats.bestTimeInDamRider": {
+            "id": 291,
+            "symbol": "STAT_BEST_TIME_IN_DAM_RIDER",
+            "line": 270
+        },
+        "block16-stats.bestPositionInDesertTricks": {
+            "id": 292,
+            "symbol": "STAT_BEST_POSITION_IN_DESERT_TRICKS",
+            "line": 271
+        },
+        "block16-stats.bestTimeInDesertTricks": {
+            "id": 293,
+            "symbol": "STAT_BEST_TIME_IN_DESERT_TRICKS",
+            "line": 272
+        },
+        "block16-stats.bestPositionInLvRingroad": {
+            "id": 294,
+            "symbol": "STAT_BEST_POSITION_IN_LV_RINGROAD",
+            "line": 273
+        },
+        "block16-stats.bestTimeInLvRingroad": {
+            "id": 295,
+            "symbol": "STAT_BEST_TIME_IN_LV_RINGROAD",
+            "line": 274
+        },
+        "block16-stats.bestTimeInWorldWarAces": {
+            "id": 296,
+            "symbol": "STAT_BEST_TIME_IN_WORLD_WAR_ACES",
+            "line": 275
+        },
+        "block16-stats.bestTimeInBarnstorming": {
+            "id": 297,
+            "symbol": "STAT_BEST_TIME_IN_BARNSTORMING",
+            "line": 276
+        },
+        "block16-stats.bestTimeInMilitaryService": {
+            "id": 298,
+            "symbol": "STAT_BEST_TIME_IN_MILITARY_SERVICE",
+            "line": 277
+        },
+        "block16-stats.bestTimeInChopperCheckpoint": {
+            "id": 299,
+            "symbol": "STAT_BEST_TIME_IN_CHOPPER_CHECKPOINT",
+            "line": 278
+        },
+        "block16-stats.bestTimeInWhirlyBirdWaypoint": {
+            "id": 300,
+            "symbol": "STAT_BEST_TIME_IN_WHIRLY_BIRD_WAYPOINT",
+            "line": 279
+        },
+        "block16-stats.bestTimeInHeliHell": {
+            "id": 301,
+            "symbol": "STAT_BEST_TIME_IN_HELI_HELL",
+            "line": 280
+        },
+        "block16-stats.driveThruMissionAccomplished": {
+            "id": 302,
+            "symbol": "STAT_DRIVE_THRU_MISSION_ACCOMPLISHED",
+            "line": 281
+        },
+        "block16-stats.managementIssuesMissionAccomplished": {
+            "id": 303,
+            "symbol": "STAT_MANAGEMENT_ISSUES_MISSION_ACCOMPLISHED",
+            "line": 282
+        },
+        "block16-stats.fiveFiveFiveWeTipMissionAccomplished": {
+            "id": 304,
+            "symbol": "STAT_555_WE_TIP_MISSION_ACCOMPLISHED",
+            "line": 283
+        },
+        "block16-stats.yayKaBoomBoomMissionAccomplished": {
+            "id": 305,
+            "symbol": "STAT_YAY_KA_BOOM_BOOM_MISSION_ACCOMPLISHED",
+            "line": 284
+        },
+        "block16-stats.fishInABarrelMissionAccomplished": {
+            "id": 306,
+            "symbol": "STAT_FISH_IN_A_BARREL_MISSION_ACCOMPLISHED",
+            "line": 285
+        },
+        "block16-stats.breakingTheBankAtCaligulasMissionAccomplished": {
+            "id": 307,
+            "symbol": "STAT_BREAKING_THE_BANK_AT_CALIGULAS_MISSION_ACCOMPLISHED",
+            "line": 286
+        },
+        "block16-stats.aHomeInTheHillsMissionAccomplished": {
+            "id": 308,
+            "symbol": "STAT_A_HOME_IN_THE_HILLS_MISSION_ACCOMPLISHED",
+            "line": 287
+        },
+        "block16-stats.riotMissionStarted": {
+            "id": 309,
+            "symbol": "STAT_MAYBE_SET_RIOT_MODE",
+            "line": 288
+        },
+        "block16-stats.rydersMissionRobbingUncleSamAccomplished": {
+            "id": 310,
+            "symbol": "STAT_RYDERS_MISSION_ROBBING_UNCLE_SAM_ACCOMPLISHED",
+            "line": 289
+        },
+        "block16-stats.mikeTorenoMissionAccomplished": {
+            "id": 311,
+            "symbol": "STAT_MIKE_TORENO_MISSION_ACCOMPLISHED",
+            "line": 290
+        },
+        "block16-stats.architecturalEspionageMissionAccomplished": {
+            "id": 312,
+            "symbol": "STAT_ARCHITECTURAL_ESPIONAGE_MISSION_ACCOMPLISHED",
+            "line": 291
+        },
+        "block16-stats.jizzyMissionAccomplished": {
+            "id": 313,
+            "symbol": "STAT_JIZZY_MISSION_ACCOMPLISHED",
+            "line": 292
+        },
+        "block16-stats.reunitingTheFamiliesMissionAccomplished": {
+            "id": 314,
+            "symbol": "STAT_REUNITING_THE_FAMILIES_MISSION_ACCOMPLISHED",
+            "line": 293
+        },
+        "block16-stats.smallTownBankMissionAccomplished": {
+            "id": 315,
+            "symbol": "STAT_SMALL_TOWN_BANK_MISSION_ACCOMPLISHED",
+            "line": 294
+        },
+        "block16-stats.photoOpportunityMissionAccomplished": {
+            "id": 316,
+            "symbol": "STAT_PHOTO_OPPORTUNITY_MISSION_ACCOMPLISHED",
+            "line": 295
+        },
+        "block16-stats.donPeyoteMissionAccomplished": {
+            "id": 317,
+            "symbol": "STAT_DON_PEYOTE_MISSION_ACCOMPLISHED",
+            "line": 296
+        },
+        "block16-stats.localLiquorStoreMissionAccomplished": {
+            "id": 318,
+            "symbol": "STAT_LOCAL_LIQUOR_STORE_MISSION_ACCOMPLISHED",
+            "line": 297
+        },
+        "block16-stats.badlandsMissionAccomplished": {
+            "id": 319,
+            "symbol": "STAT_BADLANDS_MISSION_ACCOMPLISHED",
+            "line": 298
+        },
+        "block16-stats.monsterMissionAccomplished": {
+            "id": 320,
+            "symbol": "STAT_PLAYING_TIME",
+            "line": 299
+        },
+        "block16-stats.hiddenPackagesFound": {
+            "id": 321,
+            "symbol": "STAT_HIDDEN_PACKAGES_FOUND",
+            "line": 300
+        },
+        "block16-stats.tagsSprayed": {
+            "id": 322,
+            "symbol": "STAT_TAGS_SPRAYED",
+            "line": 301
+        },
+        "block16-stats.greenSabreTransitionCompleted": {
+            "id": 323,
+            "symbol": "STAT_LEAST_FAVORITE_GANG",
+            "line": 302
+        },
+        "block16-stats.gangMembersKilled": {
+            "id": 324,
+            "symbol": "STAT_GANG_MEMBERS_WASTED",
+            "line": 303
+        },
+        "block16-stats.criminalsKilled": {
+            "id": 325,
+            "symbol": "STAT_CRIMINALS_WASTED",
+            "line": 304
+        },
+        "block16-stats.mostFavoriteRadioStation": {
+            "id": 326,
+            "symbol": "STAT_MOST_FAVORITE_RADIO_STATION",
+            "line": 305
+        },
+        "block16-stats.casinoArcUnlocked": {
+            "id": 327,
+            "symbol": "STAT_LEAST_FAVORITE_RADIO_STATION",
+            "line": 306
+        },
+        "block16-stats.theMeatBusinessMissionAccomplished": {
+            "id": 328,
+            "symbol": "STAT_CURRENT_WEAPON_SKILL",
+            "line": 307
+        },
+        "block16-stats.stMarksBistroMissionAccomplished": {
+            "id": 329,
+            "symbol": "STAT_WEAPON_SKILL_LEVELS",
+            "line": 308
+        },
+        "block16-stats.interdictionMissionAccomplished": {
+            "id": 330,
+            "symbol": "STAT_PILOT_RANKING",
+            "line": 309
+        },
+        "block16-stats.learningToFlyMissionAccomplished": {
+            "id": 331,
+            "symbol": "STAT_STRONGEST_GANG",
+            "line": 310
+        },
+        "block16-stats.blackProjectMissionAccomplished": {
+            "id": 332,
+            "symbol": "STAT_2ND_STRONGEST_GANG",
+            "line": 311
+        },
+        "block16-stats.greenGooMissionAccomplished": {
+            "id": 333,
+            "symbol": "STAT_3RD_STRONGEST_GANG",
+            "line": 312
+        },
+        "block16-stats.moneyLostGambling": {
+            "id": 334,
+            "symbol": "STAT_MONEY_LOST_GAMBLING",
+            "line": 313
+        },
+        "block16-stats.riotMissionAccomplished": {
+            "id": 335,
+            "symbol": "STAT_RIOT_MISSION_ACCOMPLISHED",
+            "line": 314
+        },
+        "block16-stats.fiveFiveFiveWeTipCompletionMilestone": {
+            "id": 336,
+            "symbol": "STAT_GANG_STRENGTH",
+            "line": 315
+        },
+        "block16-stats.housePartyMilestoneReached": {
+            "id": 337,
+            "symbol": "STAT_TERRITORY_UNDER_CONTROL",
+            "line": 316
+        },
+        "block16-stats.areYouGoingToSanFierroMissionAccomplished": {
+            "id": 338,
+            "symbol": "STAT_ARE_YOU_GOING_TO_SAN_FIERRO_MISSION_ACCOMPLISHED",
+            "line": 317
+        },
+        "block16-stats.highNoonMissionAccomplished": {
+            "id": 339,
+            "symbol": "STAT_HIGH_NOON_MISSION_ACCOMPLISHED",
+            "line": 318
+        },
+        "block16-stats.theGreenSabreMissionAccomplished": {
+            "id": 340,
+            "symbol": "STAT_THE_GREEN_SABRE_MISSION_ACCOMPLISHED",
+            "line": 319
+        },
+        "block16-stats.catalinaRobberyArcStarted": {
+            "id": 341,
+            "symbol": "STAT_MAYBE_CATALINA_MEETING",
+            "line": 320
+        },
+        "block16-stats.farewellMyLoveRaceStarted": {
+            "id": 342,
+            "symbol": "STAT_MAYBE_WU_ZI_MEETING",
+            "line": 321
+        }
+    }
+}

@@ -7,7 +7,9 @@
     ],
     "scripts": {
         "dev": "npm run dev --workspace=gtasa-save-engine --",
-        "typecheck": "npm run typecheck --workspace=gtasa-save-engine"
+        "typecheck": "npm run typecheck --workspace=gtasa-save-engine",
+        "docs:generate": "node --import tsx scripts/save-docs/generate.mjs",
+        "docs:check": "node --import tsx scripts/save-docs/generate.mjs --check"
     },
     "license": "MIT"
 }

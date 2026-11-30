@@ -301,7 +301,9 @@ export const saveMetadata = {
                 { key: "wantedLevel", type: "uint8" },
                 { key: "wantedLevelPadding", type: "opaque", length: 3, disposable: true },
 
-                // Model CRC32 values
+                // Clothing model and texture names use CKeyGen::GetUppercaseKey:
+                // reflected CRC-32 over uppercase ASCII, initialized to 0xFFFFFFFF with no final XOR.
+                // Model keys
                 { key: "torsoModel", type: "uint32" },
                 { key: "headModel", type: "uint32" },
                 { key: "handsModel", type: "uint32" },
@@ -313,13 +315,13 @@ export const saveMetadata = {
                 { key: "hatModel", type: "uint32" },
                 { key: "specialModel", type: "uint32" },
 
-                // Clothing texture CRC32 values
+                // Clothing texture keys
                 { key: "torsoTexture", type: "uint32" },
                 { key: "headTexture", type: "uint32" },
                 { key: "legsTexture", type: "uint32" },
                 { key: "feetTexture", type: "uint32" },
 
-                // Tattoo texture CRC32 values
+                // Tattoo texture keys
                 { key: "upperLeftArmTattoo", type: "uint32" },
                 { key: "lowerLeftArmTattoo", type: "uint32" },
                 { key: "upperRightArmTattoo", type: "uint32" },
@@ -330,7 +332,7 @@ export const saveMetadata = {
                 { key: "stomachTattoo", type: "uint32" },
                 { key: "lowerBackTattoo", type: "uint32" },
 
-                // Accessory texture CRC32 values
+                // Accessory texture keys
                 { key: "chainTexture", type: "uint32" },
                 { key: "watchTexture", type: "uint32" },
                 { key: "shadesTexture", type: "uint32" },
@@ -377,7 +379,7 @@ export const saveMetadata = {
                 { key: "bonusValue", type: "uint8" },
                 { key: "paddingBeforeCost", type: "opaque", length: 1, disposable: true },
                 { key: "costValue", type: "uint16" },
-                { key: "removalTime", type: "int32" },
+                { key: "removalDeadlineMs", type: "uint32" }, // Deadline on the game timer.
                 { key: "entityFlags", type: "uint32" },
                 { key: "reservedBeforeObjectFlags", type: "opaque", length: 4, disposable: true },
                 { key: "objectFlags", type: "uint32" },
@@ -891,7 +893,8 @@ export const saveMetadata = {
                 { key: "sysMilliseconds", type: "uint16" },
                 { key: "paddingBeforeTargetMarkerHandle", type: "opaque", length: 2, disposable: true },
                 { key: "playerTargetMarkerHandle", type: "uint32" },
-                { key: "vehicleStealingHelpShown", type: "bool8" },
+                // Latched when the player starts pulling an occupant out and the game requests the cancel-entry hint.
+                { key: "cancelVehicleEntryHelpShown", type: "bool8" },
                 { key: "allTaxisHaveNitro", type: "bool8" },
                 { key: "prostitutesPayYou", type: "bool8" },
                 { key: "paddingAfterCheatFlags", type: "opaque", length: 1, disposable: true },
@@ -928,9 +931,10 @@ export const saveMetadata = {
                     size: { sizeMode: "fixed", count: 20 },
                 },
                 {
-                    key: "carparkingExclusions",
+                    // A model ID of -1 marks an unoccupied slot.
+                    key: "blockedVehicleModelIds",
                     type: "array",
-                    content: { contentMode: "primitive", elementType: "uint32" },
+                    content: { contentMode: "primitive", elementType: "int32" },
                     size: { sizeMode: "fixed", count: 20 },
                 },
                 {
@@ -984,8 +988,8 @@ export const saveMetadata = {
             id: "block03-garages",
             fields: [
                 { key: "numberOfGarages", type: "uint32" },
-                { key: "freeBombs", type: "uint8" },
-                { key: "freeResprays", type: "uint8" },
+                { key: "bombsAreFree", type: "bool8" },
+                { key: "respraysAreFree", type: "bool8" },
                 { key: "respraysDisabled", type: "bool8" },
                 { key: "carsCollected", type: "uint32" },
                 { key: "bankVansCollected", type: "uint32" },

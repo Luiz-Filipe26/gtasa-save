@@ -10,6 +10,7 @@ import {
     VectorType,
     ArrayField,
     ArrayContent,
+    ConditionMode,
     IntegerType,
     PRIMITIVE_SIZES,
 } from "./types/metadata";
@@ -50,6 +51,7 @@ const BITFIELD_READERS = {
 };
 
 const UTF8_DECODER = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+const CONDITION_MODES = Object.values(ConditionMode);
 
 type Omissions = Map<ParsedStruct, Set<string>>;
 
@@ -138,6 +140,12 @@ function validateSchema(schema: SchemaDef, schemas: SaveMetadata["schemas"], loc
         if ((field.type === "text" || field.type === "opaque") && !isNonnegativeInteger(field.length)) {
             throw new Error(`Invalid length ${field.length} in ${path}.`);
         }
+        if (field.condition) {
+            const { mode } = field.condition;
+            if (!CONDITION_MODES.includes(mode)) {
+                throw new Error(`Unknown condition mode '${mode}' in ${path}.`);
+            }
+        }
         switch (field.type) {
             case "text":
                 if (field.encoding !== "ascii" && field.encoding !== "utf8") {
@@ -173,8 +181,22 @@ function validateSchemaReference(schemas: SaveMetadata["schemas"], name: string,
 
 function validateArray(field: ArrayField, schemas: SaveMetadata["schemas"], path: string): void {
     const { content, size, layout, dims } = field;
-    if (content.contentMode === "schema") validateSchemaReference(schemas, content.schema, path);
-    if (content.contentMode === "bitfields") validateBitfieldEncoding(content, path);
+    const { contentMode } = content;
+    switch (contentMode) {
+        case "schema":
+            validateSchemaReference(schemas, content.schema, path);
+            break;
+        case "bitfields":
+            validateBitfieldEncoding(content, path);
+            break;
+        case "primitive":
+            if (typeof content.elementType !== "string" || !Object.hasOwn(SIMPLE_READERS, content.elementType)) {
+                throw new Error(`Invalid array element type '${content.elementType}' in ${path}.`);
+            }
+            break;
+        default:
+            throw new Error(`Unknown array content mode '${contentMode}' in ${path}.`);
+    }
 
     if (layout !== undefined || dims !== undefined) {
         if (layout !== "column-major" || !Array.isArray(dims) || dims.length !== 2 ||
@@ -187,21 +209,34 @@ function validateArray(field: ArrayField, schemas: SaveMetadata["schemas"], path
         }
     }
 
-    if (size.sizeMode === "fixed" && !isNonnegativeInteger(size.count)) {
-        throw new Error(`Invalid count ${size.count} in ${path}.`);
-    }
-    if (size.sizeMode === "prefix" && size.adjustment !== undefined && !Number.isSafeInteger(size.adjustment)) {
-        throw new Error(`Invalid count adjustment ${size.adjustment} in ${path}.`);
-    }
-    if (size.sizeMode === "terminator") {
-        if (!Object.hasOwn(INTEGER_READERS, size.type)) {
-            throw new Error(`Invalid terminator type '${size.type}' in ${path}.`);
+    const { sizeMode } = size;
+    switch (sizeMode) {
+        case "fixed":
+            if (!isNonnegativeInteger(size.count)) {
+                throw new Error(`Invalid count ${size.count} in ${path}.`);
+            }
+            break;
+        case "prefix":
+            if (size.adjustment !== undefined && !Number.isSafeInteger(size.adjustment)) {
+                throw new Error(`Invalid count adjustment ${size.adjustment} in ${path}.`);
+            }
+            break;
+        case "terminator": {
+            if (!Object.hasOwn(INTEGER_READERS, size.type)) {
+                throw new Error(`Invalid terminator type '${size.type}' in ${path}.`);
+            }
+            const signed = size.type.startsWith("int");
+            const limit = 2 ** (PRIMITIVE_SIZES[size.type] * 8 - (signed ? 1 : 0));
+            if (!Number.isInteger(size.value) || size.value < (signed ? -limit : 0) || size.value >= limit) {
+                throw new Error(`Invalid ${size.type} terminator ${size.value} in ${path}.`);
+            }
+            break;
         }
-        const signed = size.type.startsWith("int");
-        const limit = 2 ** (PRIMITIVE_SIZES[size.type] * 8 - (signed ? 1 : 0));
-        if (!Number.isInteger(size.value) || size.value < (signed ? -limit : 0) || size.value >= limit) {
-            throw new Error(`Invalid ${size.type} terminator ${size.value} in ${path}.`);
-        }
+        case "byteSize":
+        case "dynamicRef":
+            break;
+        default:
+            throw new Error(`Unknown array size mode '${sizeMode}' in ${path}.`);
     }
 }
 
@@ -486,11 +521,17 @@ function parseArrayItem(
     omissions: Omissions | undefined,
     context: ParsedStruct,
 ): ParsedValue {
-    if (content.contentMode === "schema") {
-        return parseSchema(scanner, schemas[content.schema], schemas, omissions, context);
+    const { contentMode } = content;
+    switch (contentMode) {
+        case "schema":
+            return parseSchema(scanner, schemas[content.schema], schemas, omissions, context);
+        case "bitfields":
+            return parseBitfields(scanner, content, omissions);
+        case "primitive":
+            return SIMPLE_READERS[content.elementType](scanner);
+        default:
+            throw new Error(`Unknown array content mode '${contentMode}'.`);
     }
-    if (content.contentMode === "bitfields") return parseBitfields(scanner, content, omissions);
-    return SIMPLE_READERS[content.elementType](scanner);
 }
 
 function createIterationCondition(
@@ -499,7 +540,8 @@ function createIterationCondition(
     context: ParsedStruct,
 ): () => boolean {
     const size = field.size;
-    if (size.sizeMode === "terminator") {
+    const { sizeMode } = size;
+    if (sizeMode === "terminator") {
         const width = PRIMITIVE_SIZES[size.type];
         const read = INTEGER_READERS[size.type];
         return () => {
@@ -515,7 +557,7 @@ function createIterationCondition(
         };
     }
 
-    if (size.sizeMode === "byteSize") {
+    if (sizeMode === "byteSize") {
         const totalBytes = requireContextValue(context, size.byteSize);
         if (!isNonnegativeInteger(totalBytes)) {
             throw new Error(`Invalid byte budget from '${size.byteSize}': expected a nonnegative safe integer.`);
@@ -534,15 +576,15 @@ function createIterationCondition(
     }
 
     let count: number;
-    if (size.sizeMode === "fixed") {
+    if (sizeMode === "fixed") {
         count = size.count;
-    } else if (size.sizeMode === "dynamicRef") {
+    } else if (sizeMode === "dynamicRef") {
         const reference = requireContextValue(context, size.countRef);
         if (!isNonnegativeInteger(reference)) {
             throw new Error(`Invalid count from '${size.countRef}': expected a nonnegative safe integer, got ${reference}.`);
         }
         count = reference;
-    } else {
+    } else if (sizeMode === "prefix") {
         const offset = scanner.getOffset();
         const prefix = scanner.readUint32();
         const adjustment = size.adjustment ?? 0;
@@ -552,6 +594,8 @@ function createIterationCondition(
                 `Invalid count for array '${field.key}' at offset ${offset}: prefix ${prefix}, adjustment ${adjustment}.`,
             );
         }
+    } else {
+        throw new Error(`Unknown array size mode '${sizeMode}'.`);
     }
 
     let i = 0;
@@ -568,20 +612,21 @@ function checkCondition(field: FieldDef, context: ParsedStruct): boolean {
     if (!field.condition) return true;
 
     const condition = field.condition;
+    const { mode } = condition;
     const value = requireContextValue(context, condition.field);
 
-    switch (condition.mode) {
-        case "in":
-        case "notIn":
+    switch (mode) {
+        case ConditionMode.IN:
+        case ConditionMode.NOT_IN:
             if (typeof value !== "number" && typeof value !== "string") {
                 throw new Error(
-                    `Field '${condition.field}' has an incompatible type for the '${condition.mode}' condition.`,
+                    `Field '${condition.field}' has an incompatible type for the '${mode}' condition.`,
                 );
             }
 
-            return condition.mode === "in" ? condition.in.includes(value) : !condition.notIn.includes(value);
+            return mode === ConditionMode.IN ? condition.in.includes(value) : !condition.notIn.includes(value);
 
-        case "equals":
+        case ConditionMode.EQUALS:
             if (typeof value !== typeof condition.value) {
                 throw new Error(
                     `Field '${condition.field}' has an incompatible type for the 'equals' condition: ` +
@@ -589,5 +634,7 @@ function checkCondition(field: FieldDef, context: ParsedStruct): boolean {
                 );
             }
             return value === condition.value;
+        default:
+            throw new Error(`Unknown condition mode '${mode}'.`);
     }
 }

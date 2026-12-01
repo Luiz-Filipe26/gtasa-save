@@ -14,10 +14,16 @@ export const PRIMITIVE_SIZES: Record<PrimitiveType | VectorType, number> = {
     packedVec3: 6,
 };
 
+export const ConditionMode = {
+    IN: "in",
+    NOT_IN: "notIn",
+    EQUALS: "equals",
+} as const;
+
 export type ConditionDef =
-    | { mode: "in"; field: string; in: readonly (number | string)[] }
-    | { mode: "notIn"; field: string; notIn: readonly (number | string)[] }
-    | { mode: "equals"; field: string; value: number | string | boolean };
+    | { mode: typeof ConditionMode.IN; field: string; in: readonly (number | string)[] }
+    | { mode: typeof ConditionMode.NOT_IN; field: string; notIn: readonly (number | string)[] }
+    | { mode: typeof ConditionMode.EQUALS; field: string; value: number | string | boolean };
 
 export type IntegerType =
     | "uint8"

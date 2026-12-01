@@ -1,11 +1,15 @@
-export const PRIMITIVE_SIZES: Record<PrimitiveType | VectorType, number> = {
+export const INTEGER_SIZES = {
     uint8: 1,
     int8: 1,
-    bool8: 1,
     uint16: 2,
     int16: 2,
     uint32: 4,
     int32: 4,
+} as const;
+
+export const PRIMITIVE_SIZES: Record<PrimitiveType | VectorType, number> = {
+    ...INTEGER_SIZES,
+    bool8: 1,
     bool32: 4,
     float32: 4,
     vec2: 8,
@@ -25,13 +29,7 @@ export type ConditionDef =
     | { mode: typeof ConditionMode.NOT_IN; field: string; notIn: readonly (number | string)[] }
     | { mode: typeof ConditionMode.EQUALS; field: string; value: number | string | boolean };
 
-export type IntegerType =
-    | "uint8"
-    | "int8"
-    | "uint16"
-    | "int16"
-    | "uint32"
-    | "int32";
+export type IntegerType = keyof typeof INTEGER_SIZES;
 
 export type PrimitiveType =
     | IntegerType

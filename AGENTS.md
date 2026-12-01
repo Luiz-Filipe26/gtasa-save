@@ -2,7 +2,7 @@
 
 ## Project Scope and Priorities
 
-`gtasa-save` is an npm workspace monorepo. `gtasa-save-engine` is the declarative reader and future writer for GTA San Andreas saves. `gtasa-chronicle` is the planned application for semantic comparison and the history of saved playthroughs.
+`gtasa-save` is an npm workspace monorepo. `gtasa-save-engine` is the declarative reader and writer for GTA San Andreas saves. `gtasa-chronicle` is the planned application for semantic comparison and the history of saved playthroughs.
 
 **Current phase. Complete the Save Engine before starting Chronicle development.** Engine completion requires full interpretation of the supported save format, types derived from the metadata, reverse serialization to binary, preservation of persisted game state, format integrity handling, validation against multiple real saves, automated tests for the engine's contracts and invariants, and a consistent, documented public API. Reverse serialization is required for completion.
 
@@ -32,8 +32,11 @@ Paths in this section are relative to `packages/gtasa-save-engine/src/`.
 | Component | Responsibility |
 | --- | --- |
 | `scanner.ts` | Cursor management and fundamental binary reads. |
+| `writer.ts` | Cursor management and fundamental binary writes. |
 | `types/metadata.ts` | Grammar of the binary format DSL. |
 | `parser.ts` | Metadata-driven file validation and runtime interpretation of the grammar. |
+| `serializer.ts` | Sequential binary writing and regeneration of structural and disposable values. |
+| `format.ts` | Shared metadata validation and field semantics used by the reader and writer. |
 | `schemas/saveMetadata.ts` | Concrete GTA San Andreas block layouts and reusable schema definitions. |
 | `types/inferSave.ts` | Static interpretation of the grammar to derive output types. |
 | `types/saveGame.ts` | Shared value and structure types used by the engine. |
@@ -43,7 +46,7 @@ Follow established architectural patterns and keep each component within its res
 
 The DSL separates the binary format description from parsing and serialization algorithms. Give schemas enough expressive power to document the layout directly. Design around concrete GTA San Andreas save requirements and defer general-purpose extensions until a demonstrated need arises.
 
-Extend the DSL for demonstrated format needs. Give each new construct clear semantics that fit the existing grammar. When the DSL changes, check that its declarations, runtime interpreter, static inference, and eventual serializer agree. Obtain explicit approval before adding any DSL construct or making a significant architectural decision, including when the need arises while implementing an approved change.
+Extend the DSL for demonstrated format needs. Give each new construct clear semantics that fit the existing grammar. When the DSL changes, check that its declarations, parser, serializer and static inference agree. Obtain explicit approval before adding any DSL construct or making a significant architectural decision, including when the need arises while implementing an approved change.
 
 ### Output Type Inference
 
@@ -77,13 +80,13 @@ Reverse serialization must produce a valid save that preserves the persisted gam
 
 Preserve semantically opaque data such as SCM script state, and retain data of unknown relevance until evidence establishes that it can be discarded. Normalize or omit data shown to be irrelevant and reconstruct derivable structural data. Check whether conversions preserve meaningful distinctions, including text encoding, packed values, and the order of physical records.
 
-Mark a value `disposable` when discarding the original is supported by the game's behavior. This controls projection independently of the binary encoding. Determine how to regenerate each omitted value separately. Some values require a derived or canonical representation when written.
+Mark a value `disposable` when discarding the original is supported by the game's behavior. This controls parser projection independently of the binary encoding. The serializer writes supplied values and zero-fills omitted disposable payloads within the constraints of the schema. Required framing is still emitted. Consider the effect of zero-filling when classifying a field.
 
 Decode float values, including NaN and infinity. The serializer need not reproduce the original bit pattern of unchanged floats. Determine which numeric distinctions affect loading or game behavior before normalizing values.
 
 The classic PC tail is opaque padding after the 28 logical blocks and before the checksum. Declare file size and checksum in the catalog's file metadata. Keep the checksum word outside the interpreter's input and the tail outside the DSL and the parsed state.
 
-The planned serializer will fill the tail with zeros. Confirm compatibility through a complete load in the game. Include the emitted padding in the checksum and exclude it from semantic comparisons. Tail patterns can provide evidence of a save's provenance.
+The serializer fills the tail with zeros. Confirm compatibility through a complete load in the game. Include the emitted padding in the checksum and exclude it from semantic comparisons. Tail patterns can provide evidence of a save's provenance.
 
 Reuse the declarative metadata for serialization where applicable. Use byte-for-byte comparisons to locate changes and investigate their effects. Semantic equivalence and format validity determine whether a round trip succeeds.
 

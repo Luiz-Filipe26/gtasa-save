@@ -1,8 +1,8 @@
 # GTA San Andreas Save Engine
 
-A schema-driven TypeScript reader for classic PC GTA San Andreas `.b` save files. It validates the standard file size and checksum, then decodes all 28 blocks in order into typed data. The parser retains unknown fields and embedded references for further analysis. It does not certify that a parsed save will load in every installation.
+A schema-driven TypeScript reader and writer for classic PC GTA San Andreas `.b` save files. It validates the standard file size and checksum, then decodes all 28 blocks in order into typed data. The parser retains unknown fields and embedded references for further analysis. It does not certify that a parsed save will load in every installation.
 
-This npm workspace contains `gtasa-save-engine` and `gtasa-chronicle`, the planned application for comparing and tracking saved playthroughs. Chronicle development begins after the engine is complete. The writer and domain lookups are planned.
+This npm workspace contains `gtasa-save-engine` and `gtasa-chronicle`, the planned application for comparing and tracking saved playthroughs. Chronicle development begins after the engine is complete. Domain lookups are planned.
 
 ## Documentation
 
@@ -28,9 +28,25 @@ The parser is exposed in the [engine source](packages/gtasa-save-engine/src/pars
 
 The default profile requires 202,752 bytes and a little-endian checksum that includes the padding after block 27. The parser interprets through block 27 and omits tail and checksum from its result. Console, mobile, and Definitive Edition variants are outside scope. See the [compatibility notes](docs/save-format.md#compatibility-and-writing) for distinctions between layout validation and compatibility with a particular game and resource set.
 
+## Write a save
+
+Pass the parsed object to the [serializer](packages/gtasa-save-engine/src/serializer.ts). It uses the GTA San Andreas catalog by default. With a custom layout, pass the same catalog as the second argument to `serialize(save, metadata)`.
+
+```typescript
+import { parse } from "./packages/gtasa-save-engine/src/parser";
+import { serialize } from "./packages/gtasa-save-engine/src/serializer";
+
+const save = parse(rawData);
+const encoded = serialize(save); // Uint8Array
+```
+
+The writer accepts parsed objects with any subset of disposable fields. It writes supplied values and fills omitted disposable fields with zeros within the layout constraints. It rejects unknown properties and missing required fields. Use `parse(rawData, { mode: "verbose" })` to retain disposable values such as the padding next to a malformed garage name. Use the in-memory result of `parse` for round trips to keep non-finite numbers.
+
+The serializer rebuilds structural prefixes, emits zero-filled tail padding and calculates the checksum. See [compatibility and writing](docs/save-format.md#compatibility-and-writing) for normalization rules and validation limits.
+
 ## Run the engine tests
 
-Run `npm test` from the repository root or the engine workspace. The command first checks the TypeScript tests and then runs the runtime suite with Vitest. Fixtures use artificial schemas and bytes to exercise the reader and the DSL. The game catalog and private save corpus are outside the suite's scope.
+Run `npm test` from the repository root or the engine workspace. The command first checks the TypeScript tests and then runs the runtime suite with Vitest. Fixtures use artificial schemas and bytes to exercise the reader, writer and DSL. The game catalog and private save corpus are outside the suite's scope.
 
 ## Regenerate the format references
 

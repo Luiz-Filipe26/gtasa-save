@@ -1,6 +1,8 @@
 import type { ArrayContent, ArrayField, BitfieldsEncoding, BlockDef, FieldDef, SaveMetadata, SchemaDef } from "./metadata";
 import type { ParsedStruct, ParsedText, ParseMode, Vec2, Vec3 } from "./saveGame";
 
+type Projection = ParseMode | "input";
+
 type SchemaRegistry = SaveMetadata["schemas"];
 
 type ScalarValue = {
@@ -21,17 +23,17 @@ type ScalarValue = {
     opaque: string;
 };
 
-type InferRegisteredSchema<Name extends string, Schemas extends SchemaRegistry, Mode extends ParseMode> =
+type InferRegisteredSchema<Name extends string, Schemas extends SchemaRegistry, Mode extends Projection> =
     string extends Name ? ParsedStruct
         : Schemas extends SchemaRegistry
             ? Name extends keyof Schemas ? InferSchema<Schemas[Name], Schemas, Mode> : never
         : never;
 
-type Visible<Entry, Mode extends ParseMode> =
-    Mode extends "verbose" ? Entry : Entry extends { disposable: true } ? never : Entry;
+type Visible<Entry, Mode extends Projection> =
+    Mode extends "concise" ? Entry extends { disposable: true } ? never : Entry : Entry;
 
-// A widened optional marker may omit the key in concise mode.
-type AlwaysVisible<Mode extends ParseMode> =
+// Concise output may omit a widened disposable marker. Input allows every such omission.
+type RequiredValue<Mode extends Projection> =
     Mode extends "verbose" ? unknown : { disposable?: never };
 
 type BitShape<Bit> = {
@@ -39,13 +41,13 @@ type BitShape<Bit> = {
         Entry extends { bit: number } ? boolean : number;
 };
 
-type InferBitfields<Encoding, Mode extends ParseMode> =
+type InferBitfields<Encoding, Mode extends Projection> =
     Encoding extends BitfieldsEncoding ? WithRequired<
         BitShape<Visible<Encoding["bits"][number], Mode>>,
         RequiredBitKeys<FixedSlots<Encoding["bits"]>, Mode>
     > | ("sentinel" extends keyof Encoding ? null : never) : never;
 
-type InferArrayItem<Content extends ArrayContent, Schemas extends SchemaRegistry, Mode extends ParseMode> =
+type InferArrayItem<Content extends ArrayContent, Schemas extends SchemaRegistry, Mode extends Projection> =
     Content extends { contentMode: "schema"; schema: infer Name extends string }
         ? InferRegisteredSchema<Name, Schemas, Mode>
         : Content extends { contentMode: "bitfields" } ? InferBitfields<Content, Mode>
@@ -53,12 +55,12 @@ type InferArrayItem<Content extends ArrayContent, Schemas extends SchemaRegistry
             ? ScalarValue[Type]
             : never;
 
-type InferArray<Field extends ArrayField, Schemas extends SchemaRegistry, Mode extends ParseMode> =
+type InferArray<Field extends ArrayField, Schemas extends SchemaRegistry, Mode extends Projection> =
     Field extends { layout: "column-major" }
         ? InferArrayItem<Field["content"], Schemas, Mode>[][]
         : InferArrayItem<Field["content"], Schemas, Mode>[];
 
-type InferField<Field extends FieldDef, Schemas extends SchemaRegistry, Mode extends ParseMode> =
+type InferField<Field extends FieldDef, Schemas extends SchemaRegistry, Mode extends Projection> =
     Field extends { type: keyof ScalarValue } ? ScalarValue[Field["type"]]
         : Field extends { type: "bitfields" } ? InferBitfields<Field, Mode>
         : Field extends { type: "struct"; schema: infer Name extends string }
@@ -66,7 +68,7 @@ type InferField<Field extends FieldDef, Schemas extends SchemaRegistry, Mode ext
         : Field extends ArrayField ? InferArray<Field, Schemas, Mode>
         : never;
 
-type OutputFields<Entry, Mode extends ParseMode> = Visible<Extract<
+type OutputFields<Entry, Mode extends Projection> = Visible<Extract<
     Entry,
     Exclude<FieldDef, { type: "align" | "sizeGuard" }>
 >, Mode>;
@@ -94,14 +96,14 @@ type GuaranteedKey<Entry, Emitted, Property extends "id" | "key"> = {
     [Key in KeyOf<Emitted, Property>]: [Entry] extends [Emitted & Record<Property, Key>] ? Key : never;
 }[KeyOf<Emitted, Property>];
 
-type RequiredFieldKeys<Slot, Mode extends ParseMode> =
+type RequiredFieldKeys<Slot, Mode extends Projection> =
     Slot extends [infer Entry]
-        ? GuaranteedKey<Entry, OutputFields<Entry, Mode> & { condition?: never } & AlwaysVisible<Mode>, "key">
+        ? GuaranteedKey<Entry, OutputFields<Entry, Mode> & { condition?: never } & RequiredValue<Mode>, "key">
         : never;
 
-type RequiredBitKeys<Slot, Mode extends ParseMode> =
+type RequiredBitKeys<Slot, Mode extends Projection> =
     Slot extends [infer Entry]
-        ? GuaranteedKey<Entry, Visible<Entry, Mode> & AlwaysVisible<Mode>, "key">
+        ? GuaranteedKey<Entry, Visible<Entry, Mode> & RequiredValue<Mode>, "key">
         : never;
 
 type RequiredBlockIds<Slot> =
@@ -111,14 +113,14 @@ type Simplify<Shape> = { [Key in keyof Shape]: Shape[Key] };
 type WithRequired<Shape, Keys extends keyof Shape> =
     Simplify<Partial<Shape> & Pick<Shape, Keys>>;
 
-type SchemaShape<Fields extends FieldDef, Schemas extends SchemaRegistry, Mode extends ParseMode> = {
+type SchemaShape<Fields extends FieldDef, Schemas extends SchemaRegistry, Mode extends Projection> = {
     [Field in Fields as Field["key"]]: InferField<Field, Schemas, Mode>;
 };
 
-type InferSchema<Schema extends SchemaDef, Schemas extends SchemaRegistry, Mode extends ParseMode> =
+type InferSchema<Schema extends SchemaDef, Schemas extends SchemaRegistry, Mode extends Projection> =
     InferFields<Schema["fields"], Schemas, Mode>;
 
-type InferFields<Fields extends readonly unknown[], Schemas extends SchemaRegistry, Mode extends ParseMode> =
+type InferFields<Fields extends readonly unknown[], Schemas extends SchemaRegistry, Mode extends Projection> =
     Fields extends readonly unknown[]
         ? [IndexKey<OutputFields<Fields[number], Mode>["key"]>] extends [never]
             ? WithRequired<
@@ -128,11 +130,11 @@ type InferFields<Fields extends readonly unknown[], Schemas extends SchemaRegist
             : ParsedStruct
         : never;
 
-type SaveShape<Blocks extends BlockDef, Schemas extends SchemaRegistry, Mode extends ParseMode> = {
+type SaveShape<Blocks extends BlockDef, Schemas extends SchemaRegistry, Mode extends Projection> = {
     [Block in Blocks as Block["id"]]: InferSchema<Block, Schemas, Mode>;
 };
 
-type InferBlocks<Blocks extends readonly BlockDef[], Schemas extends SchemaRegistry, Mode extends ParseMode> =
+type InferBlocks<Blocks extends readonly BlockDef[], Schemas extends SchemaRegistry, Mode extends Projection> =
     Blocks extends readonly BlockDef[]
         ? [IndexKey<Blocks[number]["id"]>] extends [never]
             ? WithRequired<
@@ -147,3 +149,6 @@ export type InferSave<Metadata extends SaveMetadata, Mode extends ParseMode = "c
     Metadata extends SaveMetadata
         ? Mode extends ParseMode ? InferBlocks<Metadata["blocks"], Metadata["schemas"], Mode> : never
         : never;
+
+export type InferSaveInput<Metadata extends SaveMetadata> =
+    Metadata extends SaveMetadata ? InferBlocks<Metadata["blocks"], Metadata["schemas"], "input"> : never;

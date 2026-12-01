@@ -28,6 +28,10 @@ The parser is exposed in the [engine source](packages/gtasa-save-engine/src/pars
 
 The default profile requires 202,752 bytes and a little-endian checksum that includes the padding after block 27. The parser interprets through block 27 and omits tail and checksum from its result. Console, mobile, and Definitive Edition variants are outside scope. See the [compatibility notes](docs/save-format.md#compatibility-and-writing) for distinctions between layout validation and compatibility with a particular game and resource set.
 
+## Run the engine tests
+
+Run `npm test` from the repository root or the engine workspace. The command first checks the TypeScript tests and then runs the runtime suite with Vitest. Fixtures use artificial schemas and bytes to exercise the reader and the DSL. The game catalog and private save corpus are outside the suite's scope.
+
 ## Regenerate the format references
 
 ```sh

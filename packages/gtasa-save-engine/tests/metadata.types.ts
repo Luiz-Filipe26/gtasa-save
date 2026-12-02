@@ -1,10 +1,10 @@
 // Compiled by tsc; Vitest does not execute this file.
 import { expectTypeOf } from "vitest";
-import { PRIMITIVE_SIZES } from "../src/types/metadata";
+import { PRIMITIVE_SIZES } from "../src/binary/types/metadata";
 import type {
     ArrayContent, ArrayField, ArraySize, BitfieldsEncoding, ConditionDef, FieldDef,
     IntegerType, PrimitiveType, SaveMetadata, SchemaDef, VectorType,
-} from "../src/types/metadata";
+} from "../src/binary/types/metadata";
 
 const layouts = [
     { sizeMode: "fixed", count: 6 },

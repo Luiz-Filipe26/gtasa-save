@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { parse } from "../src/parser";
-import type { ArrayField, SaveMetadata } from "../src/types/metadata";
+import { parse } from "../src/binary/parser";
+import type { ArrayField, SaveMetadata } from "../src/binary/types/metadata";
 import { bytes, catalog, record, uint32 } from "./fixtures";
 
 const scalar = { key: "value", type: "uint8" } as const;

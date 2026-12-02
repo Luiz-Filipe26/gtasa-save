@@ -1,4 +1,4 @@
-import type { FieldDef, SaveMetadata, SchemaDef } from "../src/types/metadata";
+import type { FieldDef, SaveMetadata, SchemaDef } from "../src/binary/types/metadata";
 
 export function bytes(...parts: (number | Uint8Array)[]): Uint8Array {
     return Uint8Array.from(parts.flatMap(part => typeof part === "number" ? [part] : [...part]));

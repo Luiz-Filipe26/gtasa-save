@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { PRIMITIVE_SIZES } from "../src/types/metadata";
+import { PRIMITIVE_SIZES } from "../src/binary/types/metadata";
 
 test("declares the byte widths of every scalar and vector encoding", () => {
     expect(PRIMITIVE_SIZES).toStrictEqual({

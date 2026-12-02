@@ -1,5 +1,4 @@
-import type { InferSave } from "../types/inferSave";
-import type { SaveMetadata } from "../types/metadata";
+import type { SaveMetadata } from "../binary/types/metadata";
 
 const numericBrainTypes = [0, 1] as const;
 const namedBrainTypes = [3, 5] as const;
@@ -1742,6 +1741,3 @@ export const saveMetadata = {
         },
     ],
 } as const satisfies SaveMetadata;
-
-export type GtaSave = InferSave<typeof saveMetadata>;
-export type VerboseGtaSave = InferSave<typeof saveMetadata, "verbose">;

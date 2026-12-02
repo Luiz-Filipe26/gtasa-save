@@ -17,6 +17,7 @@ This companion to the [format guide](save-format.md) explains where sources disa
 - [Stats and radio](#stats-and-radio)
 - [Set pieces](#set-pieces)
 - [Streaming](#streaming)
+- [Tag slot order](#tag-slot-order)
 - [Counts and sentinels](#counts-and-sentinels)
 - [Gang wars and ENEX](#gang-wars-and-enex)
 - [Writer validation and limits](#writer-validation-and-limits)
@@ -147,6 +148,16 @@ The wiki's scale of eight for police trigger coordinates does not match the exam
 The PE loader from `0x5D29E0` to `0x5D2A17` walks the resource table. With a loaded resource that already carries `0x08`, a saved `0x80` produces `0x88`. Feeding `0xFF` leaves the current flags unchanged, as does a saved value on a resource that is not loaded. Thus the table cannot simply be interpreted as a complete set of requested resources.
 
 Bit 7 appeared 32 times across eight earlier corpus files, including a consistent `0x8A` pair in the player model and an associated texture dictionary slot. The byte could be reapplied, including on an otherwise normal file. The observations do not identify the original producer or establish that the bit signals tampering. Bits 0 and 6 were zero outside the sentinel in the current corpus, which does not establish absence of behavior. Similarly, all-zero ignore masks in block 19 do not justify dropping them. [Streaming save/load](https://github.com/gta-reversed/gta-reversed/blob/bd648c350ab694fb1989e35af29083f100deebe7/source/game_sa/Streaming.cpp#L1008) · [Pedestrian type I/O](https://github.com/gta-reversed/gta-reversed/blob/bd648c350ab694fb1989e35af29083f100deebe7/source/game_sa/PedType.cpp#L85).
+
+## Tag slot order
+
+In the inspected PC executable, `CTagManager::Save` at `0x5D3D60` writes the count, then one byte from `0xA9A8C4 + 8*i` for each initialized tag. This is the alpha member of descriptor `i`. `Load` at `0x5D3DA0` reads the alpha bytes into the same sequence. `AddTag` appends each initialized entity. Read helpers in the community mods follow the entity pointer and alpha of that same descriptor. [Reconstructed save and load](https://github.com/gta-reversed/gta-reversed/blob/bd648c350ab694fb1989e35af29083f100deebe7/source/game_sa/TagManager.cpp#L230) · [Flentric's pool traversal](https://github.com/Flentric/SA.MapCollectibles/blob/77dcc3d65e86df7a3806d4e1607445aacfda1855/source/SA.MapCollectibles.cpp#L357) · [MapMarkers pool traversal](https://github.com/nu11c0de/MapMarkers/blob/003ea74ec47e455ea9927d77a8957e963b547478/src/collectibles.cpp#L81).
+
+The GTA San Andreas Savegame Editor assigns each map marker a zero-based index and reads and edits the saved byte for that index. All 100 XY coordinate pairs match, in the same order, the tag instances extracted from the text IPLs in manifest and file order. The local binary IPLs in `gta3.img` and `gta_int.img` contain no additional instances of those tag models. The extractor retains XYZ and model ID from the IPLs. [Editor's marker table](https://github.com/gtasa-savegame-editor/gtasa-savegame-editor/blob/6611e3cf21422bdd530a38743c1d15178d5d5df2/savegame-editor/src/main/java/nl/paulinternet/gtasaveedit/view/pages/collectables/CollectablePageTags.java#L88) · [Marker index access](https://github.com/gtasa-savegame-editor/gtasa-savegame-editor/blob/6611e3cf21422bdd530a38743c1d15178d5d5df2/savegame-editor/src/main/java/nl/paulinternet/gtasaveedit/view/selectable/SelectableTag.java#L44) · [Reader byte offsets](https://github.com/gtasa-savegame-editor/libsavegame/blob/8d427e4b25f7183bd1aef10bdf49eaa3a29288a3/src/main/java/nl/paulinternet/libsavegame/blocks/Block20.java#L8).
+
+As a separate behavioral check, the seven GTASnP maps examined reported exactly the pending locations predicted by their saved alphas. Those maps display the matching coordinates sorted by X. The browser-only `gtasa-map` data also matched all 100 XYZ positions within 0.01 world units and matched every model ID. It uses its own numbering: its first marker corresponds to save slot 37. Guide numbers and marker list positions therefore need their own crosswalk. [GTASnP collectible maps](https://gtasnp.com/upload/updates/read/41) · [gtasa-map data and provenance](https://github.com/jakubfalenczyk/gtasa-map/blob/55ddc3fb557ddbf476b72b5e6b1d8db77cbaf732/docs/data-sources.md).
+
+The result establishes the order for the corroborated classic PC assets. An installation with rearranged or replaced tag placements may have 100 tags in a different order. The catalog generator distinguishes the verified sequence by its ordered placement fingerprint. [Catalog usage](semantic-interpretation.md#verified-coverage-and-profile-differences).
 
 ## Counts and sentinels
 

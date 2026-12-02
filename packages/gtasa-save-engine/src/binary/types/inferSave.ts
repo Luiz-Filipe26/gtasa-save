@@ -1,5 +1,5 @@
 import type { ArrayContent, ArrayField, BitfieldsEncoding, BlockDef, FieldDef, SaveMetadata, SchemaDef } from "./metadata";
-import type { ParsedStruct, ParsedText, ParseMode, Vec2, Vec3 } from "./saveGame";
+import type { ParsedStruct, ParsedText, ParseMode, Vec2, Vec3 } from "./parsedSave";
 
 type Projection = ParseMode | "input";
 

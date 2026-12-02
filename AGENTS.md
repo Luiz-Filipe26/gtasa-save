@@ -31,16 +31,20 @@ Paths in this section are relative to `packages/gtasa-save-engine/src/`.
 
 | Component | Responsibility |
 | --- | --- |
-| `scanner.ts` | Cursor management and fundamental binary reads. |
-| `writer.ts` | Cursor management and fundamental binary writes. |
-| `types/metadata.ts` | Grammar of the binary format DSL. |
-| `parser.ts` | Metadata-driven file validation and runtime interpretation of the grammar. |
-| `serializer.ts` | Sequential binary writing and regeneration of structural and disposable values. |
-| `format.ts` | Shared metadata validation and field semantics used by the reader and writer. |
-| `schemas/saveMetadata.ts` | Concrete GTA San Andreas block layouts and reusable schema definitions. |
-| `types/inferSave.ts` | Static interpretation of the grammar to derive output types. |
-| `types/saveGame.ts` | Shared value and structure types used by the engine. |
-| `main.ts` | Development CLI for reading and inspecting saves. |
+| `index.ts` | Binary API, read-only format catalog, and `Metadata` grammar namespace exposed as `gtasa-save-engine`. |
+| `cli.ts` | Development CLI for reading and inspecting saves. |
+| `binary/scanner.ts` and `binary/writer.ts` | Cursor management and fundamental binary reads and writes. |
+| `binary/types/metadata.ts` | Grammar of the binary format DSL. |
+| `binary/parser.ts` and `binary/serializer.ts` | Generic reading and writing driven by explicitly supplied metadata. |
+| `binary/format.ts` and `binary/hex.ts` | Shared declaration validation, field semantics, and byte/hex conversions. |
+| `binary/types/inferSave.ts` and `binary/types/parsedSave.ts` | Internal static inference and shared parsed value types. |
+| `game/save.ts` | Public read and write contracts bound to the classic PC catalog. |
+| `game/saveMetadata.ts` and `game/types/saveGame.ts` | Concrete format catalog and derived GTA save types. |
+| `semantic/index.ts` | Semantic API exposed as `gtasa-save-engine/semantic`. |
+
+Keep the binary interpreter independent of the GTA catalog and keep the library entry points independent of the CLI. Consumers use the two declared package entry points. Keep custom metadata internal for tests and investigation. Public operations use the standard catalog. Expose published constants as read-only in TypeScript. Deliberate mutation by consumers falls outside the API contract.
+
+Re-export an entire module when all its exports belong to the public API. Reserve selective re-exports for modules with a meaningful distinction between public and internal declarations. Use type-only re-exports for modules containing only types.
 
 Follow established architectural patterns and keep each component within its responsibility. Keep game-specific layout knowledge in the metadata and binary operations in the scanner. Use the existing grammar to add blocks wherever it expresses the required layout. Avoid imperative per-block parsers and game-specific branches in the generic interpreter when a schema can express the behavior.
 
@@ -52,9 +56,9 @@ Extend the DSL for demonstrated format needs. Give each new construct clear sema
 
 `saveMetadata.ts` is the single source of truth for the decoded shape. Preserve literal information with `as const satisfies SaveMetadata` or an equivalent declaration. Derive game-specific types from the catalog, as in `type GtaSave = InferSave<typeof saveMetadata>`. Keep shared primitives and structures where they serve a distinct purpose.
 
-- `parse(rawData)` uses the default catalog and concise mode. Pass a concrete catalog as `parse(rawData, { metadata })` to derive its shape. A catalog known only as `SaveMetadata` returns `ParsedStruct`.
+- `parse(rawData)` uses the classic PC catalog and returns `GtaSave` in concise mode. The verbose mode returns `VerboseGtaSave`. `serialize(save)` accepts `GtaSaveInput`, including concise and verbose parsed values.
 - Use `{ mode: "verbose" }` to include disposable fields and bitfield members. Both modes use the same catalog, byte consumption, validations, and interpretation context. Infer the projected shape, including for nested schemas and arrays. A mode determined at runtime can yield either shape.
-- Interpret every block in the supplied catalog. A known empty block produces an empty object. For widened catalogs, expose missing keys as `undefined` through `ParsedStruct`.
+- The internal interpreter processes every block in its supplied catalog. A known empty block produces an empty object. For widened internal catalogs, expose missing keys as `undefined` through `ParsedStruct`.
 - Keep overloads and assertions local and tied to the actual catalog passed to the interpreter. Never expose a caller-chosen result type through `parse<T>()`.
 - Prefer practical precision, such as ordinary arrays and optional properties. Avoid giant fixed-size tuples, speculative value-dependent types, and additional dependencies or code generation for output inference. Runtime checks remain responsible for offsets, bounds, cardinalities, integrity, and field semantics.
 
@@ -92,7 +96,7 @@ Reuse the declarative metadata for serialization where applicable. Use byte-for-
 
 ## Domain Knowledge
 
-Keep domain catalogs in the Save Engine. Start with a single TypeScript module such as `domainMetadata.ts`. Use arrays with a starting offset for sequential domains and explicit mappings for sparse domains. Export a lookup function and relevant public types, and keep the internal representation private. Parsed data retains original IDs. The eventual mechanism for associating fields or array indices with a domain is open.
+Keep semantic interpretation in the Save Engine, separate from the DSL and parsed representation. Keep field associations and catalog storage behind the functions exposed in `src/semantic/index.ts`. Distinguish value lookups, positional lookups and simple conversions. Use explicit contextual operations when a record or the rest of the save is required. Bundle the approved technical reference catalogs and English labels. Generate them offline from identified sources and record provenance and coverage. Evaluate redistribution by the nature and scope of the data, including any applicable rights in source material or compilations. Treat facts and technical identifiers separately from expressive content. Limit extraction to the data needed by approved semantic operations. See [Semantic interpretation](docs/semantic-interpretation.md).
 
 ## Verification and Testing
 

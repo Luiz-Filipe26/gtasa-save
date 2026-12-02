@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { parse } from "../src/parser";
-import type { SaveMetadata } from "../src/types/metadata";
+import { parse } from "../src/binary/parser";
+import type { SaveMetadata } from "../src/binary/types/metadata";
 import { bytes, catalog, float32, record, uint32 } from "./fixtures";
 
 describe("binary encodings", () => {

@@ -1,9 +1,9 @@
 // Compiled by tsc; Vitest does not execute this file.
 import { expectTypeOf } from "vitest";
-import { parse } from "../src/parser";
-import type { InferSave } from "../src/types/inferSave";
-import type { BitfieldsField, FieldDef, PrimitiveField, SaveMetadata, SchemaDef } from "../src/types/metadata";
-import type { ParsedStruct, ParsedText, ParsedValue, ParseMode, Vec2, Vec3 } from "../src/types/saveGame";
+import { parse } from "../src/binary/parser";
+import type { InferSave } from "../src/binary/types/inferSave";
+import type { BitfieldsField, FieldDef, PrimitiveField, SaveMetadata, SchemaDef } from "../src/binary/types/metadata";
+import type { ParsedStruct, ParsedText, ParsedValue, ParseMode, Vec2, Vec3 } from "../src/binary/types/parsedSave";
 import { catalog, record } from "./fixtures";
 
 const metadata = catalog([

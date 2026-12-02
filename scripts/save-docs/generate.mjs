@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
-import { saveMetadata as metadata } from "../../packages/gtasa-save-engine/src/schemas/saveMetadata.ts";
-import { PRIMITIVE_SIZES as widths } from "../../packages/gtasa-save-engine/src/types/metadata.ts";
+import { saveMetadata as metadata } from "../../packages/gtasa-save-engine/src/game/saveMetadata.ts";
+import { PRIMITIVE_SIZES as widths } from "../../packages/gtasa-save-engine/src/binary/types/metadata.ts";
 
 const docs = new URL("../../docs/", import.meta.url);
-const catalog = "../packages/gtasa-save-engine/src/schemas/saveMetadata.ts";
+const catalog = "../packages/gtasa-save-engine/src/game/saveMetadata.ts";
 const codes = ["A", "R", "E", "W", "I", "U"];
 const axes = ["physical", "semantic", "disposal"];
 const signature = new TextEncoder().encode(metadata.blockStartSignature);

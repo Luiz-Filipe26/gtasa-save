@@ -7,7 +7,7 @@ export const INTEGER_SIZES = {
     int32: 4,
 } as const;
 
-export const PRIMITIVE_SIZES: Record<PrimitiveType | VectorType, number> = {
+export const PRIMITIVE_SIZES: Readonly<Record<PrimitiveType | VectorType, number>> = {
     ...INTEGER_SIZES,
     bool8: 1,
     bool32: 4,

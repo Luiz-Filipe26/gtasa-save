@@ -9,7 +9,8 @@ import {
     type SaveMetadata,
     type SchemaDef,
 } from "./types/metadata";
-import type { ParsedStruct, ParsedText, ParsedValue } from "./types/saveGame";
+import type { ParsedStruct, ParsedText, ParsedValue } from "./types/parsedSave";
+import { encodeHex } from "./hex";
 
 const CONDITION_MODES = Object.values(ConditionMode);
 const UTF8_DECODER = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
@@ -244,10 +245,6 @@ export function checkCondition(field: FieldDef, context: ParsedStruct): boolean 
 
 export function withErrorContext(context: string, cause: unknown): Error {
     return new Error(`${context}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
-}
-
-export function encodeHex(bytes: Uint8Array): string {
-    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
 export function parseText(bytes: Uint8Array, encoding: "ascii" | "utf8"): ParsedText {

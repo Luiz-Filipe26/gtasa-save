@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { parse } from "./parser";
+import { parse } from "gtasa-save-engine";
 
 function filterOutput(save: Record<string, unknown>, selectors: string): Record<string, unknown> {
     const ids = Object.keys(save);

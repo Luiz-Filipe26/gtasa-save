@@ -1,6 +1,6 @@
-import { parse } from "../src/parser";
-import { serialize } from "../src/serializer";
-import type { SaveMetadata } from "../src/types/metadata";
+import { parse } from "../src/binary/parser";
+import { serialize } from "../src/binary/serializer";
+import type { SaveMetadata } from "../src/binary/types/metadata";
 import { catalog, record } from "./fixtures";
 
 const metadata = catalog([
@@ -22,8 +22,6 @@ const bytes: Uint8Array = serialize(parse(data, { metadata }), metadata);
 serialize(parse(data, { metadata, mode: "verbose" }), metadata);
 serialize({ sample: { items: [{ value: 1, scratch: 3, flags: { enabled: true } }] } }, metadata);
 serialize({ sample: { items: [{ value: 1, flags: { enabled: true, reserved: 2 } }] } }, metadata);
-serialize(parse(data));
-serialize(parse(data, { mode: "verbose" }));
 serialize(parse(data, { metadata: widened }), widened);
 // @ts-expect-error required nested fields remain required
 serialize({ sample: { items: [{ flags: { enabled: true } }] } }, metadata);

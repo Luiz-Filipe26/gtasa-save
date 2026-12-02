@@ -6,7 +6,7 @@ import {
     validateMetadata,
     withErrorContext,
 } from "./format";
-import { saveMetadata } from "./schemas/saveMetadata";
+import { decodeHex } from "./hex";
 import type { InferSaveInput } from "./types/inferSave";
 import {
     PRIMITIVE_SIZES,
@@ -18,15 +18,14 @@ import {
     type SchemaDef,
     type VectorType,
 } from "./types/metadata";
-import type { ParsedStruct, ParsedValue } from "./types/saveGame";
+import type { ParsedStruct, ParsedValue } from "./types/parsedSave";
 import { BinaryWriter } from "./writer";
 
-export function serialize(save: InferSaveInput<typeof saveMetadata>): Uint8Array;
 export function serialize<const Metadata extends SaveMetadata>(
     save: NoInfer<InferSaveInput<Metadata>>,
     metadata: Metadata,
 ): Uint8Array;
-export function serialize(save: ParsedStruct, metadata: SaveMetadata = saveMetadata): Uint8Array {
+export function serialize(save: ParsedStruct, metadata: SaveMetadata): Uint8Array {
     const signature = new TextEncoder().encode(metadata.blockStartSignature);
     validateMetadata(metadata, signature);
 
@@ -80,13 +79,6 @@ function requireStruct(value: unknown): ParsedStruct {
         throw new Error("Expected a record.");
     }
     return value as ParsedStruct;
-}
-
-function decodeHex(value: unknown, length: number): Uint8Array {
-    if (typeof value !== "string" || value.length !== length * 2 || !/^[0-9a-f]*$/i.test(value)) {
-        throw new Error(`Expected ${length} bytes of hexadecimal data.`);
-    }
-    return Uint8Array.from({ length }, (_, index) => Number.parseInt(value.slice(index * 2, index * 2 + 2), 16));
 }
 
 function writeText(writer: BinaryWriter, field: Extract<FieldDef, { type: "text" }>, value: ParsedValue): ParsedValue {

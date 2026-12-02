@@ -2,13 +2,12 @@ import {
     checkCondition,
     isNonnegativeInteger,
     parseText,
-    encodeHex,
     requireContextValue,
     validateMetadata,
     withErrorContext,
 } from "./format";
+import { encodeHex } from "./hex";
 import { Scanner } from "./scanner";
-import { saveMetadata, type GtaSave } from "./schemas/saveMetadata";
 import type { InferSave } from "./types/inferSave";
 import {
     FieldDef,
@@ -22,7 +21,7 @@ import {
     IntegerType,
     PRIMITIVE_SIZES,
 } from "./types/metadata";
-import type { ParsedStruct, ParsedValue, ParseMode, Vec2, Vec3 } from "./types/saveGame";
+import type { ParsedStruct, ParsedValue, ParseMode, Vec2, Vec3 } from "./types/parsedSave";
 
 const INTEGER_READERS: Record<IntegerType, (s: Scanner) => number> = {
     uint8: (s) => s.readUint8(),
@@ -60,24 +59,22 @@ const BITFIELD_READERS = {
 
 type Omissions = Map<ParsedStruct, Set<string>>;
 
-export interface ParseOptions {
-    metadata?: SaveMetadata;
+interface BinaryParseOptions {
+    metadata: SaveMetadata;
     mode?: ParseMode;
 }
 
-type ParseResult<Metadata, Mode> = InferSave<
-    Metadata extends SaveMetadata ? Metadata : typeof saveMetadata,
+type ParseResult<Metadata extends SaveMetadata, Mode> = InferSave<
+    Metadata,
     Mode extends ParseMode ? Mode : "concise"
 >;
 
-export function parse(rawData: Uint8Array): GtaSave;
-export function parse<const Options extends ParseOptions | undefined>(
+export function parse<const Options extends BinaryParseOptions>(
     rawData: Uint8Array,
     options: Options,
-): Options extends ParseOptions ? ParseResult<Options["metadata"], Options["mode"]> : GtaSave;
+): ParseResult<Options["metadata"], Options["mode"]>;
 // The overloads bind the projected result to the metadata and mode used here.
-export function parse(rawData: Uint8Array, options: ParseOptions = {}): ParsedStruct {
-    const { metadata = saveMetadata, mode = "concise" } = options;
+export function parse(rawData: Uint8Array, { metadata, mode = "concise" }: BinaryParseOptions): ParsedStruct {
     const signature = new TextEncoder().encode(metadata.blockStartSignature);
     validateMetadata(metadata, signature);
     const scanner = new Scanner(validateFile(rawData, metadata));

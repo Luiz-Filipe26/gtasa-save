@@ -2,10 +2,9 @@
     "name": "gtasa-save-engine",
     "private": true,
     "version": "1.0.0",
-    "main": "src/main.ts",
     "type": "module",
     "scripts": {
-        "dev": "tsx src/main.ts",
+        "dev": "tsx src/cli.ts",
         "typecheck": "tsc --noEmit",
         "test": "tsc --project tests/tsconfig.json && vitest run tests"
     },
@@ -19,5 +18,9 @@
         "tsx": "^4.22.4",
         "typescript": "^6.0.3",
         "vitest": "^5.1.2"
+    },
+    "exports": {
+        ".": "./src/index.ts",
+        "./semantic": "./src/semantic/index.ts"
     }
 }

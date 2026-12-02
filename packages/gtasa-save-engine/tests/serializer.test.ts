@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { parse } from "../src/parser";
-import { serialize } from "../src/serializer";
+import { parse } from "../src/binary/parser";
+import { serialize } from "../src/binary/serializer";
 import { bytes, catalog, float32, record, uint32 } from "./fixtures";
 
 const byteItems = { contentMode: "primitive", elementType: "uint8" } as const;

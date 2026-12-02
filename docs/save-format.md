@@ -127,7 +127,7 @@ Each of 32 pedestrian types has five unsigned 32-bit masks: respect, like, ignor
 
 ### 20 · Tags
 
-A stored count is followed by alpha bytes in the installation's tag order. The native reader examined uses its initialized pool when consuming the alpha values. Match the count to the intended resources for compatibility. Intermediate alpha is persisted. A tag counts as completed when alpha is **greater than 228**. The stat with ID 322 in block 16 is separately saved and cannot be reconstructed merely by counting these alphas. [Layout](binary-layout.md#block20).
+A stored count is followed by alpha bytes in the initialized tag pool order. For the verified classic PC profile, index `i` corresponds to the location at zero-based slot `i` in the [semantic catalog](semantic-interpretation.md#verified-coverage-and-profile-differences). The native reader examined uses its initialized pool when consuming the alpha bytes. Match both count and placement order to the intended resources for compatibility. Intermediate alpha is persisted. A tag counts as completed when alpha is **greater than 228**. The stat with ID 322 in block 16 is saved independently. [Layout](binary-layout.md#block20) · [Tag order evidence](research-findings.md#tag-slot-order).
 
 ### 21 · IPL store
 

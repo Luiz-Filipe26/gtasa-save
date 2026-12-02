@@ -100,7 +100,7 @@ Keep semantic interpretation in the Save Engine, separate from the DSL and parse
 
 ## Verification and Testing
 
-When dependency installation is necessary, use `npm ci`. Use `npm run typecheck` for the engine's TypeScript check and `npm run dev -- /path/to/save.b` to inspect a save. When `packages/gtasa-save-engine/GTASAsf1.b` is available locally, use it as the initial real sample. Use `--blocks` to filter the printed output after parsing and `--verbose` to include disposable values. The CLI prints non-finite numbers as JSON `null`. Use the parser directly when inspecting those values. Private scripts and experiments under `packages/gtasa-save-engine/private.local/` can assist where available.
+When dependency installation is necessary, use `npm ci`. Use `npm run typecheck` for the engine's TypeScript check and `npm run --silent dev -- /path/to/save.b` to inspect a save. When `packages/gtasa-save-engine/GTASAsf1.b` is available locally, pass it explicitly as the initial real sample. Run `npm run --silent dev -- --help` for CLI usage. The CLI prints non-finite numbers as JSON `null`. Use the parser directly when inspecting those values. Private scripts and experiments under `packages/gtasa-save-engine/private.local/` can assist where available.
 
 Run the parser and examine its output when changing schemas. Verify the relevant block boundaries, actual byte consumption, offsets, sizes, alignment, physical and logical counts, value coherence, data preservation, and agreement with inferred types. Use multiple real saves where available. Schemas consume the binary sequentially, and the signature at the resulting position confirms each next block boundary. Report what each check establishes and what remains unverified.
 

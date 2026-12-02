@@ -25,30 +25,45 @@ function filterOutput(save: Record<string, unknown>, selectors: string): Record<
 function main() {
     const { values, positionals } = parseArgs({
         allowPositionals: true,
-        options: { blocks: { type: "string" }, verbose: { type: "boolean" } },
+        options: {
+            blocks: { type: "string" },
+            verbose: { type: "boolean" },
+            help: { type: "boolean", short: "h" },
+        },
     });
-    if (positionals.length > 1) throw new Error("Expected at most one save path.");
-    const savePath = positionals[0] === undefined
-        ? "./GTASAsf1.b"
-        : resolve(process.env.INIT_CWD ?? process.cwd(), positionals[0]);
+    if (values.help) {
+        console.log(`Usage:
+  npm run --silent dev -- <save-path> [options]
+  npm run --silent dev -- --help
+
+Run from the repository root or the engine workspace.
+
+Argument:
+  <save-path>            Path to one classic PC GTA San Andreas save.
+                         Relative paths resolve from the invocation directory.
+
+Options:
+  --blocks <selectors>   Print only the selected blocks after parsing the full save.
+                         Separate selectors with commas. Each selector matches an
+                         exact block ID first, then an unambiguous ID prefix.
+  --verbose              Include disposable fields.
+  -h, --help             Print this help. A save path is optional.
+
+Output:
+  One JSON object keyed by block ID on stdout. Non-finite numbers appear as null.`);
+        return;
+    }
+    if (positionals.length !== 1) throw new Error("Expected exactly one save path. Use --help for usage.");
+    const savePath = resolve(process.env.INIT_CWD ?? process.cwd(), positionals[0]);
 
     if (!fs.existsSync(savePath)) {
         console.error(`[Error] Save file not found at: ${savePath}`);
         process.exit(1);
     }
 
-    const nodeBuffer = fs.readFileSync(savePath);
-
-    const uint8Array = new Uint8Array(
-        nodeBuffer.buffer,
-        nodeBuffer.byteOffset,
-        nodeBuffer.byteLength,
-    );
-
-    const parsedSave = parse(uint8Array, { mode: values.verbose ? "verbose" : "concise" });
+    const parsedSave = parse(fs.readFileSync(savePath), { mode: values.verbose ? "verbose" : "concise" });
     const output = values.blocks === undefined ? parsedSave : filterOutput(parsedSave, values.blocks);
 
-    console.log("[Success] Save file validated and parsed.");
     console.log(JSON.stringify(output, null, 2));
 }
 

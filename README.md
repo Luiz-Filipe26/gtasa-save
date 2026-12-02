@@ -14,16 +14,17 @@ This npm workspace contains `gtasa-save-engine` and `gtasa-chronicle`, the plann
 
 ## Inspect a save
 
-Install dependencies with `npm ci` when needed. Run the development CLI from the repository root.
+Install dependencies with `npm ci` when needed. Run the development CLI from the repository root or the engine workspace.
 
 ```sh
-npm run dev -- /path/to/GTASAsf1.b
-npm run dev -- /path/to/GTASAsf1.b --blocks block03,block12
-npm run dev -- /path/to/GTASAsf1.b --verbose
-npm run typecheck
+npm run --silent dev -- --help
+npm run --silent dev -- /path/to/GTASAsf1.b
+npm run --silent dev -- /path/to/GTASAsf1.b --blocks block03,block12 --verbose
 ```
 
-With no path, the CLI looks for `GTASAsf1.b` in the engine workspace. `--blocks` accepts exact block IDs or unambiguous prefixes and filters the printed result after parsing and validation. `--verbose` includes disposable values. The CLI prints non-finite numbers as JSON `null`. Use the TypeScript parser directly to distinguish those numbers from actual `null` values.
+Provide exactly one save path. Relative paths resolve from the directory where you invoked the command, including when npm runs it in a workspace. Use `--help` or `-h` without a save path to see the full usage.
+
+On success, the CLI prints a single JSON object keyed by block ID. The `--silent` flag suppresses npm's own script banners. `--blocks` filters the output after parsing and validation. Its comma-separated selectors match exact block IDs first, then unambiguous prefixes. `--verbose` includes disposable values. The CLI prints non-finite numbers as JSON `null`. Use the TypeScript parser directly to distinguish those numbers from actual `null` values.
 
 Import the binary API from `gtasa-save-engine`. `parse(rawData)` accepts bytes and returns `GtaSave` in concise mode. `parse(rawData, { mode: "verbose" })` returns `VerboseGtaSave`. Both modes use the same classic PC catalog and retain values of unknown relevance.
 
